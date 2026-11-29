@@ -210,7 +210,7 @@
       var hud = document.createElement('div');
       hud.className = 'hud';
       hud.setAttribute('aria-hidden', 'true');
-      for (var k = 0; k < 4; k++) hud.appendChild(document.createElement('i'));
+      for (var k = 0; k < 2; k++) hud.appendChild(document.createElement('i'));
       sec.insertBefore(hud, sec.firstChild);
       var line = document.createElement('span');
       line.className = 'seg-line';

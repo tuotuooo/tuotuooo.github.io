@@ -610,16 +610,13 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 @keyframes enterClip { from { opacity:0; clip-path: inset(0 100% 0 0); } to { opacity:1; clip-path: inset(0 0 0 0); } }
 @keyframes popY     { from { opacity:0; transform: scaleY(.4) translateY(24px); transform-origin: top center; } to { opacity:1; transform: none; } }
 
-/* HUD 机械角标（JS 注入 .hud） */
-/* 高度锁定一屏：超高屏（如档案屏）的下角不再被顶出视口，四角始终对齐首屏可见区 */
+/* HUD 机械角标（JS 注入 .hud，仅底部两角） */
+/* 顶部两角固定在导航栏下方不可见，故只保留可见的左下 / 右下角标 */
 .hud { position: absolute; top:16px; left:16px; right:16px; height: calc(100vh - 32px); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
 .section.in .hud { opacity: 1; }
 .hud i { position: absolute; width: 16px; height: 16px; border: 2px solid var(--accent); }
-.hud i:nth-child(1){ top:0; left:0; border-right:0; border-bottom:0; }
-.hud i:nth-child(2){ top:0; right:0; border-left:0; border-bottom:0; }
-.hud i:nth-child(3){ bottom:0; left:0; border-right:0; border-top:0; }
-.hud i:nth-child(4){ bottom:0; right:0; border-left:0; border-top:0; }
-.hud::after { content:''; position:absolute; left:24px; top:7px; width:42px; height:1px; background: var(--accent); opacity:.55; }
+.hud i:nth-child(1){ bottom:0; left:0; border-right:0; border-top:0; }
+.hud i:nth-child(2){ bottom:0; right:0; border-left:0; border-top:0; }
 
 /* 全局扫描线（机械屏质感） */
 body::after {
