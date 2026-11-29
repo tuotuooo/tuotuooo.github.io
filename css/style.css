@@ -351,6 +351,25 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .card__back-title { font-family: var(--font-en); font-weight: 700; font-size: 17px; letter-spacing: 1px; }
 .card__back-text { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
 .card__back-tag { font-family: var(--font-en); font-size: 10px; letter-spacing: 2px; color: var(--accent); border: 1px solid var(--accent-soft); padding: 4px 9px; align-self: flex-start; }
+
+/* K-01 背面：EPSILON 式粒子数据网格铺底，文字内容退为读得清但不抢戏的浮层 */
+.card__back--fx { padding: 0; border-color: rgba(150,170,255,.35); background: linear-gradient(135deg, rgba(16,20,42,.86), rgba(9,11,23,.92)); }
+.card__back-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.card__back-grid {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 26px;
+  text-shadow: 0 1px 8px rgba(4,7,16,.95), 0 0 3px rgba(4,7,16,.9);
+}
+.card__back-grid .card__code--back { color: rgba(214,224,255,.96); font-size: 22px; }
+.card__back-grid .card__back-title { color: #dbe4ff; }
+.card__back-grid .card__back-text { color: #b9c6e8; }
+.card__back-grid .card__back-tag { color: #b9c9ff; border-color: rgba(162,142,255,.5); background: rgba(10,14,30,.45); }
+.card__back-ascii {
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 12px; text-align: center;
+  font-family: 'Courier New', 'DejaVu Sans Mono', 'Noto Sans Mono CJK SC', monospace;
+  font-size: 12px; letter-spacing: 1px; color: #a9bdff;
+  text-shadow: 0 1px 8px rgba(4,7,16,.95);
+}
 .card__art {
   height: 230px; position: relative; display: flex; align-items: flex-end; padding: 16px;
   background:

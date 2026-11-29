@@ -319,10 +319,12 @@
     document.querySelectorAll('#operators .card').forEach(function (card) {
       var art = card.querySelector('.card__art');
       var seed = art ? art.getAttribute('data-seed') : null;
-      // K-01（seed=1）不参与，保持原本的悬停揭示。
+      // K-01（seed=1）走通用 reveal，但背面换成 EPSILON 式粒子数据网格（K01BackFx）。
       // K-02 用独立 K02Fx（?k02fx=legacy 可切旧版）；K-03~06 各用 CardFx 的专属形态。
       var legacyFx = /[?&]k02fx=legacy(?:&|$)/.test(location.search);
       var shatter = null;
+      var backFx = null;
+      if (seed === '1' && window.K01BackFx) backFx = window.K01BackFx(card);
       if (seed === '2') {
         var FxCtor = (!legacyFx && window.K02Fx) ? window.K02Fx : window.K02CoreShatter;
         if (FxCtor) shatter = FxCtor(card);
@@ -342,11 +344,15 @@
 
       function show() {
         if (useShatter) { card.classList.add('core-active'); shatter.play(); }
-        else card.classList.add('revealed');
+        else {
+          card.classList.add('revealed');
+          if (backFx) backFx.play();   // K-01 背面粒子网格：随揭示汇聚
+        }
       }
       function hide() {
         if (useShatter) { shatter.reset(); card.classList.remove('core-active'); }
         card.classList.remove('revealed');
+        if (backFx) backFx.reset();    // K-01 背面粒子网格：散开并停帧
       }
 
       if (canHover) {
@@ -373,12 +379,16 @@
       }
 
       // 卡片尺寸变化（响应式断点）时重建粒子坐标
-      if (useShatter) {
+      if (useShatter || backFx) {
         var rzTimer = null;
         window.addEventListener('resize', function () {
-          if (!card.classList.contains('core-active')) return;
+          var active = useShatter ? card.classList.contains('core-active') : card.classList.contains('revealed');
+          if (!active) return;
           clearTimeout(rzTimer);
-          rzTimer = setTimeout(function () { shatter.resize(); }, 180);
+          rzTimer = setTimeout(function () {
+            if (useShatter) shatter.resize();
+            if (backFx) backFx.resize();
+          }, 180);
         }, { passive: true });
       }
     });
