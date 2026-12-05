@@ -92,7 +92,7 @@
     var tries = 0;
     while (p.list.length < n && tries < n * 60) {
       tries++;
-      var rr = R * 1.2 * Math.sqrt(Math.random()), aa = Math.random() * Math.PI * 2;
+      var rr = R * 0.86 * Math.sqrt(Math.random()), aa = Math.random() * Math.PI * 2;
       p.add(cx + rr * Math.cos(aa), cy + rr * Math.sin(aa), false);
     }
     return toPolar(p.list, n, cx, cy);
@@ -172,9 +172,14 @@
       formStart = performance.now();
     }
 
+    // 粒子中心与画布边界的安全内边距，避免旋转/过冲/斥力把亮点推到边缘被裁断
+    var EDGE_PAD = 12;
     function formPos(p, ts) {
       var a = p.ang + CFG.spin * (ts - formStart);
-      return { x: cx + Math.cos(a) * p.rad, y: cy + Math.sin(a) * p.rad };
+      return {
+        x: clamp(cx + Math.cos(a) * p.rad, EDGE_PAD, W - EDGE_PAD),
+        y: clamp(cy + Math.sin(a) * p.rad, EDGE_PAD, H - EDGE_PAD)
+      };
     }
 
     function frame(ts) {
@@ -218,6 +223,8 @@
         p.vy += Math.cos(ts / 820 + p.initY * 0.05) * CFG.jitter;
         p.vx *= CFG.damp; p.vy *= CFG.damp;
         p.x += p.vx; p.y += p.vy;
+        p.x = clamp(p.x, EDGE_PAD, W - EDGE_PAD);
+        p.y = clamp(p.y, EDGE_PAD, H - EDGE_PAD);
       }
 
       // 动态连线（粒子之下）

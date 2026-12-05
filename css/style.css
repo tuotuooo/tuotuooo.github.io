@@ -20,6 +20,9 @@
   --font-ui:   'Rajdhani', 'Noto Sans SC', sans-serif;
   --font-cn:   'Noto Sans SC', sans-serif;
   --maxw:      1200px;
+  /* 12 栅格尺度 token：统一列间距与外边距，供现有区块与后续内容对齐 */
+  --gutter:    24px;
+  --pad-x:     28px;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -266,7 +269,7 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .btn--ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
 /* ---------- 通用区块 ---------- */
-.section { max-width: var(--maxw); margin: 0 auto; padding: 90px 28px; position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-start; scroll-snap-align: start; }
+.section { max-width: var(--maxw); margin: 0 auto; padding: 90px var(--pad-x); position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-start; scroll-snap-align: start; }
 .section__tag {
   position: absolute; top: 64px; left: 28px; font-family: var(--font-en);
   font-size: 12px; letter-spacing: 2px; color: var(--accent); opacity: .55;
@@ -315,13 +318,20 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .news__item:hover .news__title { color: var(--accent); }
 
 /* ---------- 干员卡 ---------- */
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
 .card {
   background: var(--panel); border: 1px solid var(--line);
   transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
   position: relative; perspective: 1400px;
 }
 .card:hover { transform: translateY(-8px); border-color: var(--accent); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px var(--accent-soft); }
+/* 揭示态 3px 边框：顶层 ::after 内描边（z-index:5 盖住 canvas/文字，避免被 back 半透明层压暗），
+   不叠加外扩，总厚度即 3px；零布局位移，复用 box-shadow .35s 过渡。 */
+.card::after {
+  content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  box-shadow: inset 0 0 0 3px var(--accent); opacity: 0; transition: opacity .35s ease;
+}
+.card.revealed::after { opacity: 1; }
 /* 悬停满 2s：正面失焦虚化作底纹，背面毛玻璃浮现（替代硬盖，过渡更自然） */
 .card__inner { position: relative; height: 100%; }
 .card__face { position: relative; }
@@ -336,8 +346,8 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
   transform: scale(.97);
 }
 .card__back {
-  position: absolute; inset: 0; opacity: 0; transform: translateY(12px) scale(.98);
-  transition: opacity .5s ease, transform .5s ease; pointer-events: none;
+  position: absolute; inset: 0; opacity: 0;
+  transition: opacity .5s ease; pointer-events: none;
   display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 26px;
   /* 半透明 + 毛玻璃：透出下方虚化的正面，不再生硬遮盖 */
   background: linear-gradient(135deg, rgba(17,32,46,.8), rgba(10,15,23,.86));
@@ -352,23 +362,30 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .card__back-text { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
 .card__back-tag { font-family: var(--font-en); font-size: 10px; letter-spacing: 2px; color: var(--accent); border: 1px solid var(--accent-soft); padding: 4px 9px; align-self: flex-start; }
 
-/* K-01 背面：EPSILON 式粒子数据网格铺底，文字内容退为读得清但不抢戏的浮层 */
-.card__back--fx { padding: 0; border-color: rgba(150,170,255,.35); background: linear-gradient(135deg, rgba(16,20,42,.86), rgba(9,11,23,.92)); }
-.card__back-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.card__back-grid {
-  position: relative; z-index: 1; height: 100%;
-  display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 26px;
+/* K-01 背面：EPSILON 式粒子数据网格铺底；文字层与其他 5 张卡同构，无包裹 div */
+.card__back--fx {
+  padding: 26px; border-color: transparent;
+  /* 边缘提亮：末端不再压到 .92 死黑，粒子网格在四边也能透出来 */
+  background: linear-gradient(135deg, rgba(20,26,50,.82), rgba(13,19,36,.8));
+  /* 覆盖通用 .card__back 的四边 40px 内阴影：改为只压底部一条柔和暗带（接地感），
+     上/左/右三边的暗带去掉；负 spread 把阴影收在底部内缘，不向上蔓延 */
+  box-shadow: inset 0 -20px 26px -16px rgba(0,0,0,.38);
   text-shadow: 0 1px 8px rgba(4,7,16,.95), 0 0 3px rgba(4,7,16,.9);
 }
-.card__back-grid .card__code--back { color: rgba(214,224,255,.96); font-size: 22px; }
-.card__back-grid .card__back-title { color: #dbe4ff; }
-.card__back-grid .card__back-text { color: #b9c6e8; }
-.card__back-grid .card__back-tag { color: #b9c9ff; border-color: rgba(162,142,255,.5); background: rgba(10,14,30,.45); }
+.card__back-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+/* 文字抬到 canvas 之上（canvas 是 z-index:0 的定位元素） */
+.card__back--fx > .card__code--back,
+.card__back--fx > .card__back-title,
+.card__back--fx > .card__back-text,
+.card__back--fx > .card__back-tag,
+.card__back--fx > .card__back-ascii { position: relative; z-index: 1; }
+.card__back--fx .card__code--back { color: rgba(214,224,255,.96); font-size: 22px; }
+.card__back--fx .card__back-title { color: #dbe4ff; }
+.card__back--fx .card__back-text { color: #b9c6e8; }
+.card__back--fx .card__back-tag { color: #b9c9ff; border-color: rgba(162,142,255,.5); background: rgba(10,14,30,.45); }
 .card__back-ascii {
-  position: absolute; z-index: 1; left: 0; right: 0; bottom: 12px; text-align: center;
   font-family: 'Courier New', 'DejaVu Sans Mono', 'Noto Sans Mono CJK SC', monospace;
-  font-size: 12px; letter-spacing: 1px; color: #a9bdff;
-  text-shadow: 0 1px 8px rgba(4,7,16,.95);
+  font-size: 12px; letter-spacing: 1px; color: #a9bdff; text-align: center;
 }
 .card__art {
   height: 230px; position: relative; display: flex; align-items: flex-end; padding: 16px;
@@ -498,7 +515,7 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .card__line { font-size: 13px; color: var(--text-dim); margin-top: 8px; }
 
 /* ---------- 模块卡 ---------- */
-.modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
 .module {
   position: relative; padding: 34px 32px 30px; background: var(--panel);
   border: 1px solid var(--line); overflow: hidden;
@@ -538,7 +555,7 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 
 /* ---------- 关于 ---------- */
 .section--about { border-top: 1px solid var(--line); }
-.about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 50px; align-items: center; }
+.about { display: grid; grid-template-columns: 1.4fr 1fr; gap: calc(var(--gutter) * 2); align-items: center; }
 .about__text p { color: var(--text-dim); margin: 16px 0; font-size: 15px; }
 .about__text strong { color: var(--text); }
 .about__text .btn { margin-top: 14px; }
@@ -629,6 +646,34 @@ body::after {
 .hero.out .hero__inner { opacity:0; transform: translateY(-30px) scale(.98); transition: opacity .9s ease, transform .9s ease; }
 .hero.out .hero__bg   { opacity:0; transition: opacity .9s ease; }
 .hero.out .hero__scroll { opacity:0; transition: opacity .9s ease; }
+
+/* ---------- 12 栅格工具类（基础设施；不改动现有区块结构） ----------
+   用法：容器加 .g12，子元素加 .span-N（N=1..12）。
+   gutter 与外边距取全局 token，后续新增区块直接用这套对齐。 */
+.g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.g12 > [class*="span-"] { min-width: 0; }
+.span-1  { grid-column: span 1; }
+.span-2  { grid-column: span 2; }
+.span-3  { grid-column: span 3; }
+.span-4  { grid-column: span 4; }
+.span-5  { grid-column: span 5; }
+.span-6  { grid-column: span 6; }
+.span-7  { grid-column: span 7; }
+.span-8  { grid-column: span 8; }
+.span-9  { grid-column: span 9; }
+.span-10 { grid-column: span 10; }
+.span-11 { grid-column: span 11; }
+.span-12 { grid-column: span 12; }
+@media (max-width: 860px) {
+  .g12 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .span-7, .span-8, .span-9, .span-10, .span-11, .span-12 { grid-column: span 6; }
+  .span-4, .span-5, .span-6 { grid-column: span 3; }
+  .span-1, .span-2, .span-3 { grid-column: span 2; }
+}
+@media (max-width: 640px) {
+  .g12 { grid-template-columns: 1fr; }
+  .g12 > [class*="span-"] { grid-column: span 1; }
+}
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 860px) {
@@ -779,6 +824,114 @@ body::after {
 
 @media (max-width: 860px) {
   .split { grid-template-columns: 1fr; }
+}
+
+/* ---------- 战术干员档案面板（仅 #pfCard，暖琥珀局部配色） ---------- */
+.op {
+  --op-accent: #E8A33D;
+  --op-bg: #12161C;
+  --op-panel: #1A2028;
+  --op-line: #2A3644;
+  --op-text: #E6EAF0;
+  --op-dim: #8A97A8;
+  border: 1px solid var(--op-line);
+  background: var(--op-bg);
+  color: var(--op-text);
+  border-radius: 4px;
+  padding: 14px 18px 16px;
+}
+.op__top {
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--op-line); padding-bottom: 9px; margin-bottom: 12px;
+}
+.op__code { font-family: var(--font-en); font-size: 11px; letter-spacing: 1.5px; color: var(--op-dim); }
+.op__rank { font-size: 12px; color: var(--op-accent); letter-spacing: 1px; white-space: nowrap; }
+.op__rank em {
+  font-family: var(--font-en); font-style: normal; font-size: 11px;
+  color: var(--op-bg); background: var(--op-accent); margin-left: 8px;
+  padding: 1px 7px; border-radius: 2px;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.op__grid { display: grid; grid-template-columns: 190px 1fr; gap: 18px; align-items: start; }
+
+/* 左：角色识别卡 */
+.op__side {
+  background: var(--op-panel); border: 1px solid var(--op-line); border-radius: 3px;
+  padding: 12px 12px 14px;
+}
+.op__avatar {
+  height: 92px; border: 1px solid var(--op-accent); background: rgba(232,163,61,.05);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; color: var(--op-accent); border-radius: 2px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+.op__name { font-family: var(--font-en); font-size: 17px; font-weight: 700; letter-spacing: 1px; margin-top: 10px; }
+.op__role { font-size: 11px; color: var(--op-dim); line-height: 1.6; margin-top: 4px; }
+.op__status { font-size: 10.5px; color: var(--op-accent); letter-spacing: 1px; margin-top: 6px; }
+.op__stats-title {
+  font-size: 10.5px; color: var(--op-dim); letter-spacing: 1.5px;
+  margin: 12px 0 6px; padding-top: 9px; border-top: 1px solid var(--op-line);
+}
+.op__stat { display: flex; align-items: center; gap: 7px; font-size: 11px; margin-bottom: 5px; }
+.op__stat span { width: 30px; color: var(--op-dim); flex: none; }
+.op__bar { flex: 1; height: 5px; background: var(--op-line); border-radius: 1px; overflow: hidden; }
+.op__bar i { display: block; height: 100%; background: var(--op-accent); }
+.op__stat b { width: 18px; text-align: right; color: var(--op-accent); font-family: var(--font-en); }
+
+/* 右：四块内容 */
+.op__main { min-width: 0; }
+.op__block { margin-bottom: 12px; }
+.op__block:last-child { margin-bottom: 0; }
+.op__h {
+  font-size: 11px; font-weight: 700; color: var(--op-accent); letter-spacing: 1.5px;
+  margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--op-line);
+  display: flex; align-items: baseline; gap: 9px;
+}
+.op__h i { font-style: normal; font-size: 10px; font-weight: 400; color: var(--op-dim); letter-spacing: 0; }
+.op__tags span {
+  display: inline-block; font-size: 10.5px; padding: 3px 8px; margin: 0 5px 5px 0;
+  background: var(--op-panel); border: 1px solid var(--op-line); border-radius: 2px; color: var(--op-text);
+}
+.op__certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 10px; }
+.op__cert { font-size: 11px; line-height: 1.5; }
+.op__cert b { color: var(--op-text); margin-right: 6px; }
+.op__cert i { font-style: normal; color: var(--op-dim); }
+.op__adv { display: block; }
+.op__adv-item {
+  font-size: 11px; line-height: 1.6; color: var(--op-dim); margin-bottom: 4px;
+  padding-left: 11px; position: relative;
+}
+.op__adv-item::before { content: ''; position: absolute; left: 0; top: 7px; width: 4px; height: 4px; background: var(--op-accent); }
+.op__adv-item b { color: var(--op-text); }
+
+/* 经历：沿用 .acc 的悬停展开机制，两列网格压缩高度；仅做本面板内的浅色覆盖 */
+.op__exp { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; align-content: start; }
+.op__exp .acc { margin-bottom: 0; border-color: var(--op-line); background: var(--op-panel); }
+.op__exp .acc__head { padding: 6px 10px; }
+.op__exp .acc__caret { color: var(--op-accent); }
+.op__exp .item-head .t { color: var(--op-text); font-size: 12.5px; }
+.op__exp .item-head .s { color: var(--op-accent); font-size: 11px; }
+.op__exp .item-head .d { color: var(--op-dim); }
+.op__exp .badge { color: var(--op-accent); background: rgba(232,163,61,.12); border-color: rgba(232,163,61,.4); }
+.op__exp .acc__sum { color: var(--op-dim); padding: 0 10px 6px 26px; font-size: 11px; }
+.op__exp .acc__body { background: var(--op-accent); border-color: #f3c274; color: #0b1018; }
+.op__exp .acc__body li { color: #1b2733; }
+.op__exp .acc:hover { border-color: var(--op-accent); background: rgba(232,163,61,.07); }
+
+/* 时间线视图同步到暖琥珀语言（内容不变，仅换色） */
+#pfTl .tl .acc { border-left-color: var(--op-accent, #E8A33D); }
+#pfTl .tl .acc__head .tl__yr { color: var(--op-accent, #E8A33D); }
+#pfTl .acc:hover { border-color: var(--op-accent, #E8A33D); background: rgba(232,163,61,.07); }
+#pfTl .acc__body { background: var(--op-accent, #E8A33D); border-color: #f3c274; }
+#pfTl .side-title { color: var(--op-accent, #E8A33D); }
+#pfTl .avatar { border-color: var(--op-accent, #E8A33D); color: var(--op-accent, #E8A33D); box-shadow: 0 0 16px rgba(232,163,61,.3); background: rgba(232,163,61,.06); }
+#pfTl .prof .aim { color: var(--op-accent, #E8A33D); }
+
+/* 窄屏回退：单列 */
+@media (max-width: 860px) {
+  .op__grid { grid-template-columns: 1fr; }
+  .op__certs { grid-template-columns: repeat(2, 1fr); }
+  .op__exp { grid-template-columns: 1fr; }
 }
 
 /* ============================================================
