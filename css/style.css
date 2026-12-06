@@ -318,7 +318,7 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .news__item:hover .news__title { color: var(--accent); }
 
 /* ---------- 干员卡 ---------- */
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+.cards { --g12-gap: var(--gutter); } /* g12 + 3×span-4；gap 沿用 token */
 .card {
   background: var(--panel); border: 1px solid var(--line);
   transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
@@ -387,6 +387,15 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
   font-family: 'Courier New', 'DejaVu Sans Mono', 'Noto Sans Mono CJK SC', monospace;
   font-size: 12px; letter-spacing: 1px; color: #a9bdff; text-align: center;
 }
+/* K-02 背面：与 K-01 同骨架，配色改青绿以承接流星雨尾迹 */
+.card__back--meteor {
+  background: linear-gradient(135deg, rgba(12,34,38,.82), rgba(10,20,26,.84));
+}
+.card__back--meteor > .card__code--back { color: rgba(214,244,240,.96); }
+.card__back--meteor > .card__back-title { color: #d9fff6; }
+.card__back--meteor > .card__back-text { color: #b6dcd6; }
+.card__back--meteor > .card__back-tag { color: #b6f0e4; border-color: rgba(86,224,208,.45); background: rgba(8,22,24,.45); }
+.card__back--meteor .card__back-ascii { color: #9fe6d8; }
 .card__art {
   height: 230px; position: relative; display: flex; align-items: flex-end; padding: 16px;
   background:
@@ -421,61 +430,13 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .card--core.core-active .card__art .card__scan,
 .card--core.core-active .card__art::before,
 .card--core.core-active .card__art::after { opacity: 0 !important; }
-/* K-02 专属扫描线：真实 DOM 元素，由 JS 逐帧驱动位置，粒子严格跟随它。
-   与公共 card__scan 的区别：公共线 hover 时无限循环、仅装饰；专属线只在
-   粒子动画期间出现，扫过的位置就是"扫到哪、粒子化/汇聚到哪"的真实判定。 */
-.card__scan--solo {
-  position: absolute; left: 0; right: 0; top: 0; height: 1.5px; z-index: 4;
-  opacity: 0; pointer-events: none; will-change: transform, opacity;
-  /* 暖金主线 + 两侧青绿拖尾：与粒子同色系呼应，减轻冷暖撞色 */
-  background: linear-gradient(90deg,
-    transparent,
-    rgba(86,224,208,.35) 12%,
-    rgba(255,220,150,.92) 50%,
-    rgba(86,224,208,.35) 88%,
-    transparent);
-  box-shadow: 0 0 8px rgba(255,214,140,.38), 0 0 18px 3px rgba(86,224,208,.16);
-}
-/* 显隐完全由 JS 按扫描进度控制（两端淡入淡出），这里不再强制常亮 */
-/* 重置版 K-02：扫描特效改由 canvas 绘制，两条 DOM 黄线在工作模式下都要隐藏。
-   - solo 线：旧粒子版专用；
-   - 公共 .card__scan：hover 就循环播放的橙黄装饰线，此前只在 core-active 后
-     才被压掉，导致“悬停→动画触发”约 2 秒窗口里黄线仍扫过——这里从一开始
-     就彻底隐藏（display:none 优先级高于 :hover 的 opacity/animation）。
-   legacy 模式（?k02fx=legacy）无 k02fx-reset 标记，两条黄线都保留供对比。 */
-body.k02fx-reset .card--core .card__art .card__scan--solo,
-body.k02fx-reset .card--core .card__art .card__scan { display: none; }
-/* 重置版 K-02：默认即粒子态——粒子层常驻可见，静态字样退场（改由粒子拼成）。
-   hover 前后都是同一批粒子，只是形变，故透明度恒定，不再随 core-active 切换。 */
-body.k02fx-reset .card--core .card__art .card__particles { opacity: 1 !important; }
-body.k02fx-reset .card--core .card__art .card__code { opacity: 0 !important; }
-body.k02fx-reset .card--core .card__art::before,
-body.k02fx-reset .card--core .card__art::after { opacity: .25; }
-/* 暗背景衬托青绿粒子（常态即生效，不再等 core-active） */
-body.k02fx-reset .card--core .card__art {
-  background: radial-gradient(120% 120% at 50% 50%, rgba(54,209,196,.12), transparent 62%), #07110f;
-}
-/* 重置版 K-02：连 hover 边框高亮也统一到青绿，避免出现第二处橙黄"黄线"；
-   全局 .card:hover 的橙黄 accent 只作用于其他卡片与 legacy 模式。 */
-body.k02fx-reset .card--core:hover {
-  border-color: rgba(86, 224, 208, .85);
-  box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(86, 224, 208, .18);
-}
-/* K-02 走粒子路径时不虚化正面：让能量核心清晰可见 */
-.card--core.core-active .card__front { filter: none; opacity: 1; transform: none; }
-/* 背景微光，衬托粒子核心 */
-.card--core.core-active .card__art {
-  background: radial-gradient(120% 120% at 50% 50%, rgba(54,209,196,.14), transparent 62%), #07110f;
-}
-
 /* ============================================================
    K-03~06 独立专属粒子特效（card-fx）
    默认即粒子态、悬停汇聚专属图案；每张卡独立主题色，互不重复。
    K-01 不带 card--core，保持原本的悬停揭示效果。
    ============================================================ */
-/* 两条 DOM 黄线在新特效卡下一开始就隐藏，不参与 */
-body.cardfx-on .card--core .card__art .card__scan,
-body.cardfx-on .card--core .card__art .card__scan--solo { display: none; }
+/* 公共 DOM 黄线在新特效卡下一开始就隐藏，不参与 */
+body.cardfx-on .card--core .card__art .card__scan { display: none; }
 /* 粒子层常驻可见，静态字样退场 */
 body.cardfx-on .card--core .card__art .card__particles { opacity: 1 !important; }
 body.cardfx-on .card--core .card__art .card__code { opacity: 0 !important; }
@@ -515,7 +476,7 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .card__line { font-size: 13px; color: var(--text-dim); margin-top: 8px; }
 
 /* ---------- 模块卡 ---------- */
-.modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
+.modules { --g12-gap: var(--gutter); } /* g12 + 4×span-6 */
 .module {
   position: relative; padding: 34px 32px 30px; background: var(--panel);
   border: 1px solid var(--line); overflow: hidden;
@@ -555,11 +516,11 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 
 /* ---------- 关于 ---------- */
 .section--about { border-top: 1px solid var(--line); }
-.about { display: grid; grid-template-columns: 1.4fr 1fr; gap: calc(var(--gutter) * 2); align-items: center; }
+.about { --g12-gap: calc(var(--gutter) * 2); align-items: center; } /* g12--75：7fr 5fr */
 .about__text p { color: var(--text-dim); margin: 16px 0; font-size: 15px; }
 .about__text strong { color: var(--text); }
 .about__text .btn { margin-top: 14px; }
-.about__panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.about__panel { --g12-gap: 16px; } /* g12 + 3×span-4 */
 .about__stat {
   background: var(--panel); border: 1px solid var(--line); padding: 26px 14px; text-align: center;
 }
@@ -647,10 +608,15 @@ body::after {
 .hero.out .hero__bg   { opacity:0; transition: opacity .9s ease; }
 .hero.out .hero__scroll { opacity:0; transition: opacity .9s ease; }
 
-/* ---------- 12 栅格工具类（基础设施；不改动现有区块结构） ----------
-   用法：容器加 .g12，子元素加 .span-N（N=1..12）。
-   gutter 与外边距取全局 token，后续新增区块直接用这套对齐。 */
-.g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+/* ---------- 12 栅格系统（全站布局统一到 12 列） ----------
+   · 容器加 .g12；等分子元素加 .span-N（N=1..12）。
+   · gap 走 --g12-gap（默认 --gutter），各区块覆盖以保留原间距。
+   · 非等分布局用变体：
+       .g12--75        7:5，即 12 份中的 7 与 5（等价 1.4fr:1fr）
+       .g12--aside-sm  首列固定 190px + 其余 11 等分列
+       .g12--aside-md  首列固定 250px + 其余 11 等分列
+   · 响应式降级交给各区块自己声明（不同区块断点行为不同），保证视觉零回退。 */
+.g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--g12-gap, var(--gutter)); }
 .g12 > [class*="span-"] { min-width: 0; }
 .span-1  { grid-column: span 1; }
 .span-2  { grid-column: span 2; }
@@ -664,22 +630,16 @@ body::after {
 .span-10 { grid-column: span 10; }
 .span-11 { grid-column: span 11; }
 .span-12 { grid-column: span 12; }
-@media (max-width: 860px) {
-  .g12 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .span-7, .span-8, .span-9, .span-10, .span-11, .span-12 { grid-column: span 6; }
-  .span-4, .span-5, .span-6 { grid-column: span 3; }
-  .span-1, .span-2, .span-3 { grid-column: span 2; }
-}
-@media (max-width: 640px) {
-  .g12 { grid-template-columns: 1fr; }
-  .g12 > [class*="span-"] { grid-column: span 1; }
-}
+.g12--75 { grid-template-columns: 7fr 5fr; }
+.g12--aside-sm { grid-template-columns: 190px repeat(11, minmax(0, 1fr)); }
+.g12--aside-md { grid-template-columns: 250px repeat(11, minmax(0, 1fr)); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 860px) {
-  .cards { grid-template-columns: repeat(2, 1fr); }
-  .modules { grid-template-columns: 1fr; }
-  .about { grid-template-columns: 1fr; gap: 30px; }
+  .cards > .card { grid-column: span 6; }      /* 3列 → 2列 */
+  .modules > .module { grid-column: span 12; } /* 2列 → 1列 */
+  .about { grid-template-columns: 1fr; gap: 30px; } /* 7:5 → 单列 */
+  .about > .about__text, .about > .about__panel { grid-column: auto; }
 }
 @media (max-width: 640px) {
   .nav__menu {
@@ -691,7 +651,7 @@ body::after {
   .nav__link { padding: 14px 28px; font-size: 16px; }
   .nav__link::after { display: none; }
   .nav__toggle { display: flex; }
-  .cards { grid-template-columns: 1fr; }
+  .cards > .card { grid-column: span 12; } /* 2列 → 1列 */
   .section__head { flex-direction: column; align-items: flex-start; gap: 14px; }
   .hero__title-cn { letter-spacing: 10px; }
   .section__tag { top: 50px; }
@@ -771,7 +731,7 @@ body::after {
 .sec-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); opacity: .5; }
 
 /* 档案分栏 */
-.split { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: start; }
+.split { --g12-gap: 18px; align-items: start; } /* g12--aside-md：首列 250px + span-11 */
 .prof {
   border: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), var(--bg));
   padding: 16px; border-radius: 4px; position: relative;
@@ -822,9 +782,7 @@ body::after {
 
 @keyframes pfFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-@media (max-width: 860px) {
-  .split { grid-template-columns: 1fr; }
-}
+/* .split 的单列回退已并入下方 860px 栅格断点块，避免重复定义 */
 
 /* ---------- 战术干员档案面板（仅 #pfCard，暖琥珀局部配色） ---------- */
 .op {
@@ -852,7 +810,7 @@ body::after {
   padding: 1px 7px; border-radius: 2px;
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
-.op__grid { display: grid; grid-template-columns: 190px 1fr; gap: 18px; align-items: start; }
+.op__grid { --g12-gap: 18px; align-items: start; } /* g12--aside-sm：首列 190px + span-11 */
 
 /* 左：角色识别卡 */
 .op__side {
@@ -892,7 +850,7 @@ body::after {
   display: inline-block; font-size: 10.5px; padding: 3px 8px; margin: 0 5px 5px 0;
   background: var(--op-panel); border: 1px solid var(--op-line); border-radius: 2px; color: var(--op-text);
 }
-.op__certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 10px; }
+.op__certs { --g12-gap: 5px 10px; } /* g12 + span-4 */
 .op__cert { font-size: 11px; line-height: 1.5; }
 .op__cert b { color: var(--op-text); margin-right: 6px; }
 .op__cert i { font-style: normal; color: var(--op-dim); }
@@ -905,7 +863,7 @@ body::after {
 .op__adv-item b { color: var(--op-text); }
 
 /* 经历：沿用 .acc 的悬停展开机制，两列网格压缩高度；仅做本面板内的浅色覆盖 */
-.op__exp { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; align-content: start; }
+.op__exp { --g12-gap: 5px 8px; align-content: start; } /* g12 + 5×span-6 */
 .op__exp .acc { margin-bottom: 0; border-color: var(--op-line); background: var(--op-panel); }
 .op__exp .acc__head { padding: 6px 10px; }
 .op__exp .acc__caret { color: var(--op-accent); }
@@ -929,9 +887,13 @@ body::after {
 
 /* 窄屏回退：单列 */
 @media (max-width: 860px) {
-  .op__grid { grid-template-columns: 1fr; }
-  .op__certs { grid-template-columns: repeat(2, 1fr); }
-  .op__exp { grid-template-columns: 1fr; }
+  .op__grid { grid-template-columns: 1fr; gap: 18px; }
+  .op__grid > .op__side, .op__grid > .op__main { grid-column: auto; }
+  .op__certs { --g12-gap: 5px 10px; }
+  .op__certs > .op__cert { grid-column: span 6; } /* 3列 → 2列 */
+  .op__exp > .acc { grid-column: span 12; }      /* 2列 → 1列 */
+  .split { grid-template-columns: 1fr; }
+  .split > * { grid-column: auto; }
 }
 
 /* ============================================================
