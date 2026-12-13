@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261212s" />
+  <link rel="stylesheet" href="css/style.css?v=20261213e" />
   <link rel="stylesheet" href="css/cursor.css?v=20261121b" />
 </head>
 <body>
@@ -27,6 +27,21 @@
       <div class="loader__pct"><span id="loaderPct">0</span><span class="loader__unit">%</span></div>
     </div>
   </div>
+
+  <!-- 滤镜定义：档案经历展开的水渍蔓延 / 渗透残留（不显示，仅被 CSS 引用） -->
+  <svg class="ink-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="inkBleed" x="-25%" y="-40%" width="150%" height="180%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="3" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="inkSeep" x="-35%" y="-55%" width="170%" height="210%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.045" numOctaves="3" seed="19" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="40" xChannelSelector="R" yChannelSelector="G" />
+        <feGaussianBlur stdDeviation="3.5" />
+      </filter>
+    </defs>
+  </svg>
 
   <!-- 背景层 -->
   <div class="bg-grid" aria-hidden="true"></div>
@@ -318,10 +333,6 @@
     <span class="section__tag">// 05</span>
     <div class="section__head">
       <h2 class="section__title"><span class="en">PROFILE</span><span class="cn">个人档案</span></h2>
-      <div class="profile__toggle">
-        <button class="profile__btn on" data-view="card" type="button">档案分栏</button>
-        <button class="profile__btn" data-view="tl" type="button">时间线履历</button>
-      </div>
     </div>
     <div class="profile__wrap">
       <!-- 视图 A：档案分栏（要点常驻，悬停 1s 反差色展示详情） -->
@@ -419,6 +430,14 @@
                       <li>完成银河麒麟安全加固（三权分立、系统升级），部署火绒终端安全并定制策略；配置 RAID、部署 ESXi / vCenter 与银河麒麟虚拟机，完成达梦数据库安装调试与定期备份。</li>
                     </ul></div>
                   </div>
+                  <div class="acc span-6">
+                    <div class="acc__head"><span class="acc__caret">▸</span>
+                      <div class="item-head"><div><span class="t">某职业学院</span><span class="s">信息安全与管理 · 大专</span></div><div class="d">2020.09 – 2023.06</div></div>
+                    </div>
+                    <div class="acc__body"><ul>
+                      <li>主修信息安全与管理，奠定信创与网络基础。</li>
+                    </ul></div>
+                  </div>
                 </div>
               </section>
             </div>
@@ -426,70 +445,6 @@
         </div>
       </div>
 
-      <!-- 视图 B：时间线（悬停 1s 反差色展示详情） -->
-      <div class="profile__layout" id="pfTl">
-        <div class="split g12 g12--aside-md">
-          <aside class="prof">
-            <div class="avatar">◈</div>
-            <h3>tuotuooo</h3>
-            <div class="role">信创整机原厂 FAE ｜ 国产化交付与运维</div>
-            <div class="aim">FAE / 信创交付 / 技术支持</div>
-            <div class="side-title">核心技能</div>
-            <div class="tags">
-              <span>银河麒麟 / UOS</span><span>openEuler</span><span>达梦 / 金仓</span>
-              <span>RoseHA</span><span>ESXi / vCenter</span><span>Python / Shell</span>
-              <span>KMS 批量激活</span><span>等保 / 国密</span>
-            </div>
-            <div class="side-title">证书</div>
-            <div class="sitem"><b>H3CSE / H3CNE</b><i>网络高级 / 认证工程师</i></div>
-            <div class="sitem"><b>NISP 一级</b><i>国家信息安全水平考试</i></div>
-            <div class="sitem"><b>KCA</b><i>金仓数据库认证专员</i></div>
-            <div class="sitem"><b>海光</b><i>高级 CPU 工程师</i></div>
-          </aside>
-
-          <div class="maincol span-11">
-            <div class="sec-title"><h2>TIMELINE</h2><i>履历时间线 · 悬停 1s 反差展示</i></div>
-            <div class="tl">
-              <div class="acc">
-                <div class="acc__head"><span class="acc__caret">▸</span>
-                  <span class="tl__yr">2020.09 – 2023.06</span><span class="tl__role">某职业学院 · 大专</span>
-                </div>
-                <div class="acc__body"><div class="tl__org">信息安全与管理（教育）</div><div class="tl__desc">主修信息安全与管理，奠定信创与网络基础。</div></div>
-              </div>
-              <div class="acc">
-                <div class="acc__head"><span class="acc__caret">▸</span>
-                  <span class="tl__yr">2022.06 – 2023.03</span><span class="tl__role">某密码测评机构</span>
-                </div>
-                <div class="acc__body"><div class="tl__org">密码测评工程师（实习）</div><div class="tl__desc">参与商用密码应用安全性评估实施与标准研究，完成多单位国密测评项目，编制测评报告与整改文档。</div></div>
-              </div>
-              <div class="acc">
-                <div class="acc__head"><span class="acc__caret">▸</span>
-                  <span class="tl__yr">2023.06 – 2025.07</span><span class="tl__role">某信息技术服务公司</span>
-                </div>
-                <div class="acc__body"><div class="tl__org">技术支持工程师</div><div class="tl__desc">负责国产操作系统 / 数据库、SQL Server、Windows Server、终端安全、Rose 双机热备、ESXi / vCenter 安装测试与售后维护；多厂家联调排障与培训。</div></div>
-              </div>
-              <div class="acc">
-                <div class="acc__head"><span class="acc__caret">▸</span>
-                  <span class="tl__yr">2024 – 2025</span><span class="tl__role">信创高可用与虚拟化交付</span>
-                </div>
-                <div class="acc__body"><div class="tl__org">多个信创交付项目</div><div class="tl__desc">搭建 RoseHA 双机热备集群；银河麒麟安全加固、火绒终端安全；RAID / ESXi / vCenter 与达梦数据库部署备份。</div></div>
-              </div>
-              <div class="acc">
-                <div class="acc__head"><span class="acc__caret">▸</span>
-                  <span class="tl__yr">2025.07 – 至今</span><span class="tl__role">某国产整机原厂</span>
-                </div>
-                <div class="acc__body"><div class="tl__org">FAE 现场应用工程师</div><div class="tl__desc">国产主机客诉闭环（售前/售中/售后）；自主开发麒麟 KMS 辅助自动激活系统，实现批量激活自动化。</div></div>
-              </div>
-              <div class="acc">
-                <div class="acc__head"><span class="acc__caret">▸</span>
-                  <span class="tl__yr">2025 – 至今</span><span class="tl__role">麒麟 KMS 辅助自动激活系统</span>
-                </div>
-                <div class="acc__body"><div class="tl__org">自主设计项目</div><div class="tl__desc">基于 Python / Shell + KMS 机制，终端信息采集、批量激活触发与结果回传一键化，借助 AI 工具辅助开发排查。</div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -531,7 +486,7 @@
   <script src="js/k02-fx.js?v=20261205c"></script>
   <script src="js/k03-fx.js?v=20261212s"></script>
   <script src="js/card-fx.js?v=20261122a"></script>
-  <script src="js/main.js?v=20261212a"></script>
+  <script src="js/main.js?v=20261213a"></script>
   <script src="js/cursor.js?v=20261121c"></script>
 </body>
 </html>

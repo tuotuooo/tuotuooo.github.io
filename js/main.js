@@ -137,32 +137,16 @@
   })();
 
   // ------------------------------------------------------------
-  // 5. 档案视图切换（两种视图共用一组按钮，带 aria-pressed）
+  // 5. 档案屏进场（时间线视图已移除，仅保留档案分栏单视图）
   // ------------------------------------------------------------
-  var pfLayouts = { card: document.getElementById('pfCard'), tl: document.getElementById('pfTl') };
-  var pfBtns = Array.prototype.slice.call(document.querySelectorAll('.profile__btn'));
-  var pfView = 'card';
+  var pfCard = document.getElementById('pfCard');
 
-  function profileShow(v) {
-    pfView = v;
-    Object.keys(pfLayouts).forEach(function (k) {
-      var el = pfLayouts[k];
-      if (!el) return;
-      el.classList.remove('show');
-      void el.offsetWidth;                 // 重排以重播进场
-      if (k === v) el.classList.add('show');
-    });
-    pfBtns.forEach(function (b) {
-      var on = b.getAttribute('data-view') === v;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+  function profileShow() {
+    if (!pfCard) return;
+    pfCard.classList.remove('show');
+    void pfCard.offsetWidth;              // 重排以重播进场
+    pfCard.classList.add('show');
   }
-  pfBtns.forEach(function (b) {
-    b.setAttribute('type', 'button');
-    b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
-    b.addEventListener('click', function () { profileShow(b.getAttribute('data-view')); });
-  });
 
   // ------------------------------------------------------------
   // 6. 数字滚动（进入关于屏触发一次，尊重 reduced-motion）
@@ -281,11 +265,9 @@
     // (d) 关于屏数字滚动
     if (id === 'about') countUp();
 
-    // (e) 档案屏视图进场 / 离场复位
-    if (id === 'profile') profileShow(pfView);
-    else Object.keys(pfLayouts).forEach(function (k) {
-      if (pfLayouts[k]) pfLayouts[k].classList.remove('show');
-    });
+    // (e) 档案屏进场 / 离场复位
+    if (id === 'profile') profileShow();
+    else if (pfCard) pfCard.classList.remove('show');
   }
 
   // ------------------------------------------------------------
@@ -404,8 +386,7 @@
         var txt = '';
         if (b) {
           var firstLi = b.querySelector('li');
-          var desc = b.querySelector('.tl__desc');
-          txt = firstLi ? firstLi.textContent : (desc ? desc.textContent : '');
+          txt = firstLi ? firstLi.textContent : '';
           txt = txt.replace(/\s+/g, ' ').trim();
           if (txt.length > 46) txt = txt.slice(0, 46) + '…';
         }

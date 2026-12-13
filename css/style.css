@@ -417,20 +417,19 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 /* SVG mask 定义容器：display 不能是 none（否则 HTML 元素引用 mask 失效），
    用 0 尺寸 + overflow hidden 隐藏，只提供 <mask> 给 .glass-veil 引用。 */
 .glass-veil-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-/* 可挖空遮罩层：半透明深蓝灰底 + blur(6px) 把下方正面糊成虚化暖光（对齐 K-02）；
-   mask 由 k03-fx.js 内联设置（裂纹处挖空）。洞外=虚化正面，洞内=100%清晰正面，
-   用"周围虚、裂缝实"反衬裂缝清晰。洞缘灰环做柔化过渡。 */
+/* 可挖空遮罩层：只承载半透明深蓝灰底（不给自身加 backdrop-filter）。
+   用户要求模糊不在裂缝之上盖一层，而是落在裂缝下层（正面）——见下方 .card__front。
+   mask 由 k03-fx.js 内联设置（裂纹处挖空）：洞外有底色、洞内无底色，
+   半透明绿色裂纹线画在洞上，清晰浮于下方模糊正面之上。 */
 .glass-veil {
   position: absolute; inset: 0; width: 100%; height: 100%;
   z-index: 0; pointer-events: none;
   background: linear-gradient(135deg, rgba(16,21,44,.72), rgba(10,15,30,.68));
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
-/* 正面保持 100% 清晰（不模糊、不压暗）：模糊交给遮罩层的 backdrop-filter，
-   洞内无遮罩即透出这份清晰正面，洞外被遮罩糊化。 */
+/* 模糊落在裂缝下层：正面 K-03 揭示态用 blur(6px) 虚化（对齐 K-02），
+   作为模糊背景反衬上方清晰的半透明绿裂纹线。不再用遮罩层盖在上面糊。 */
 .card:has(.card__back--glass).revealed .card__front {
-  filter: none;
+  filter: blur(6px);
   opacity: 1;
 }
 /* 折射显形层：点击时以 clip-path 从点击点扩散；按用户要求不做任何提亮
@@ -449,19 +448,19 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
   clip-path: circle(200% at var(--rx, 50%) var(--ry, 50%));
   -webkit-clip-path: circle(200% at var(--rx, 50%) var(--ry, 50%));
 }
-/* 裂纹 SVG 层：path 由 JS 逐条描边生长，但按用户要求「裂缝100透明」——
-   线体本身完全透明、不画辉光，裂纹只作为遮罩挖空的骨架（挖洞透出正面），
-   视觉上裂缝是纯透明区域而非白线。 */
+/* 裂纹 SVG 层：path 由 JS 逐条描边生长。按用户要求裂缝是「透明的绿色」——
+   线体用半透明绿、不画强辉光，清晰浮在下方模糊正面之上；挖洞 skeleton 由 JS
+   在遮罩 v-cuts 里同步生成。暗色 drop-shadow 勾边让绿线显立体。 */
 .card__back-cracks {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   width: 100%; height: 100%;
 }
 .card__back-cracks path {
   fill: none;
-  stroke: transparent;
+  stroke: rgba(126, 255, 176, .72);
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: none;
+  filter: drop-shadow(0 0 3px rgba(90,255,150,.4)) drop-shadow(1px 2px 2px rgba(3,5,16,.9));
 }
 /* 起雾层：按用户要求去掉揭示后的那层模糊——不再叠加颜色、也不再 blur，
    揭示后文字保持清晰。雾层保留为透明空结构（不挡点击），点击反馈交给白色裂纹。 */
@@ -744,22 +743,8 @@ body::after {
 .section--profile .section__head { margin-bottom: 14px; }
 .profile__wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 8px; display: grid; align-items: start; }
 
-/* 屏内视图切换 */
-.profile__toggle { display: flex; gap: 8px; }
-.profile__btn {
-  font-family: var(--font-en); font-size: 12px; letter-spacing: 1px; cursor: pointer;
-  padding: 7px 14px; border: 1px solid var(--line); background: rgba(20,26,36,.6);
-  color: var(--text); border-radius: 2px; transition: all .2s;
-}
-.profile__btn:hover { border-color: var(--accent); color: var(--accent); }
-.profile__btn.on {
-  border-color: var(--accent); color: var(--bg); background: var(--accent);
-  box-shadow: 0 0 14px rgba(245,166,35,.35);
-}
-
-/* 视图容器：两视图重叠在同一网格单元，容器高度恒定为较高者，切换时布局不跳动 */
+/* 视图容器：时间线视图已移除，仅档案分栏单视图；进场仍由 .show 驱动 */
 .profile__layout {
-  grid-area: 1 / 1;            /* 两个视图叠在同一格 */
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .3s ease, visibility .3s;
 }
@@ -797,45 +782,6 @@ body::after {
 .acc__body li:last-child { margin-bottom: 0; }
 .acc__body li b { color: #05090e; font-weight: 700; }
 .acc__body .hint { color: #05090e; background: rgba(0,0,0,.14); padding: 0 3px; border-radius: 2px; }
-/* 时间线视图 */
-.tl { display: flex; flex-direction: column; gap: 6px; }
-.tl .acc { border-left: 2px solid var(--accent); }
-.tl .acc__head .tl__yr { font-family: var(--font-en); font-size: 11px; letter-spacing: 1px; color: var(--accent-2); }
-.tl .acc__head .tl__role { font-size: 14px; font-weight: 600; color: var(--text); margin-left: 8px; }
-.tl .acc__sum { padding-left: 12px; }
-.tl .acc__body .tl__org { font-size: 12px; font-weight: 700; color: #05090e; margin-bottom: 5px; }
-.tl .acc__body .tl__desc { font-size: 11.5px; line-height: 1.6; color: #1b2733; }
-
-.sec-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
-.sec-title h2 { font-family: var(--font-en); font-size: 16px; letter-spacing: 2px; margin: 0; color: var(--text); }
-.sec-title i { font-style: normal; font-size: 11px; color: var(--text-dim); letter-spacing: 2px; }
-.sec-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent), transparent); opacity: .5; }
-
-/* 档案分栏 */
-.split { --g12-gap: 18px; align-items: start; } /* g12--aside-md：首列 250px + span-11 */
-.prof {
-  border: 1px solid var(--line); background: linear-gradient(180deg, var(--bg-2), var(--bg));
-  padding: 16px; border-radius: 4px; position: relative;
-}
-.avatar {
-  width: 62px; height: 62px; margin: 0 auto 10px; border: 2px solid var(--accent); border-radius: 6px;
-  display: flex; align-items: center; justify-content: center; font-family: var(--font-en);
-  font-size: 24px; color: var(--accent); box-shadow: 0 0 16px rgba(245,166,35,.3); background: rgba(245,166,35,.06);
-}
-.prof h3 { text-align: center; margin: 0 0 3px; font-size: 18px; letter-spacing: 2px; }
-.prof .role { text-align: center; font-size: 11.5px; color: var(--text-dim); line-height: 1.55; margin-bottom: 5px; }
-.prof .aim { text-align: center; font-family: var(--font-en); font-size: 11px; letter-spacing: 1px; color: var(--accent-2); margin-bottom: 12px; }
-.side-title {
-  font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--accent);
-  padding-bottom: 4px; border-bottom: 1px solid var(--line); margin: 12px 0 8px;
-}
-.tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.tags span { font-size: 10.5px; font-family: var(--font-en); letter-spacing: .3px; padding: 2px 7px; border: 1px solid var(--line-2); border-radius: 2px; color: var(--text); }
-.sitem { font-size: 11.5px; color: var(--text-dim); margin-bottom: 6px; line-height: 1.45; }
-.sitem b { display: block; color: var(--text); font-size: 12px; }
-.sitem i { display: block; font-style: normal; color: var(--text-dim); font-size: 11px; }
-.sitem em { display: block; font-style: normal; color: var(--text-dim); font-size: 11px; }
-
 .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .item-head .t { font-size: 14px; font-weight: 700; color: var(--text); }
 .item-head .s { font-size: 11.5px; color: var(--accent); font-weight: 600; margin-left: 6px; }
@@ -844,17 +790,9 @@ body::after {
 .strength { border-left: 2px solid var(--accent); background: rgba(245,166,35,.06); padding: 7px 10px; margin-bottom: 7px; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
 .strength b { color: var(--text); }
 
-/* 时间线（档案屏内，简洁条目；详情在弹层） */
-.tl__org { font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
-.tl__desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
-
 /* 进场（随本屏 .in 触发；默认隐藏，显示时上浮淡入） */
-.profile__layout .prof,
-.profile__layout .sec-title,
 .profile__layout .strength,
 .profile__layout .acc { opacity: 0; }
-.profile__layout.show .prof,
-.profile__layout.show .sec-title,
 .profile__layout.show .strength,
 .profile__layout.show .acc { animation: pfFadeUp .6s cubic-bezier(.2,.8,.2,1) forwards; }
 
@@ -863,16 +801,14 @@ body::after {
 
 @keyframes pfFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-/* .split 的单列回退已并入下方 860px 栅格断点块，避免重复定义 */
-
-/* ---------- 战术干员档案面板（仅 #pfCard，暖琥珀局部配色） ---------- */
+/* ---------- 战术干员档案面板（仅 #pfCard，白灰主题 + 冷青点缀） ---------- */
 .op {
-  --op-accent: #E8A33D;
-  --op-bg: #12161C;
-  --op-panel: #1A2028;
-  --op-line: #2A3644;
-  --op-text: #E6EAF0;
-  --op-dim: #8A97A8;
+  --op-accent: #0d9488;   /* 深冷青：白底上可读的点缀色 */
+  --op-bg: #f4f6f8;       /* 白灰底 */
+  --op-panel: #ffffff;    /* 卡片白 */
+  --op-line: #dde3e9;     /* 浅灰描边 */
+  --op-text: #1f2937;     /* 深灰主字 */
+  --op-dim: #6b7785;      /* 中灰次字 */
   border: 1px solid var(--op-line);
   background: var(--op-bg);
   color: var(--op-text);
@@ -899,7 +835,7 @@ body::after {
   padding: 12px 12px 14px;
 }
 .op__avatar {
-  height: 92px; border: 1px solid var(--op-accent); background: rgba(232,163,61,.05);
+  height: 92px; border: 1px solid var(--op-accent); background: rgba(13,148,136,.05);
   display: flex; align-items: center; justify-content: center;
   font-size: 40px; color: var(--op-accent); border-radius: 2px;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
@@ -951,20 +887,41 @@ body::after {
 .op__exp .item-head .t { color: var(--op-text); font-size: 12.5px; }
 .op__exp .item-head .s { color: var(--op-accent); font-size: 11px; }
 .op__exp .item-head .d { color: var(--op-dim); }
-.op__exp .badge { color: var(--op-accent); background: rgba(232,163,61,.12); border-color: rgba(232,163,61,.4); }
+.op__exp .badge { color: var(--op-accent); background: rgba(13,148,136,.12); border-color: rgba(13,148,136,.4); }
 .op__exp .acc__sum { color: var(--op-dim); padding: 0 10px 6px 26px; font-size: 11px; }
-.op__exp .acc__body { background: var(--op-accent); border-color: #f3c274; color: #0b1018; }
-.op__exp .acc__body li { color: #1b2733; }
-.op__exp .acc:hover { border-color: var(--op-accent); background: rgba(232,163,61,.07); }
+/* 经历展开：水渍在纸上蔓延 —— 不规则冷青主渍 + 外围渗透残留，文字独立保持清晰 */
+.op__exp .acc__body {
+  background: transparent; border: 0; box-shadow: none; color: #ffffff;
+  opacity: 1; visibility: hidden; transform: none;                /* 容器常驻，显隐交给水渍层 */
+}
+.op__exp .acc.revealed .acc__body { opacity: 1; visibility: visible; transform: none; }
+.op__exp .acc__body > ul { position: relative; z-index: 3; margin: 0; }
 
-/* 时间线视图同步到暖琥珀语言（内容不变，仅换色） */
-#pfTl .tl .acc { border-left-color: var(--op-accent, #E8A33D); }
-#pfTl .tl .acc__head .tl__yr { color: var(--op-accent, #E8A33D); }
-#pfTl .acc:hover { border-color: var(--op-accent, #E8A33D); background: rgba(232,163,61,.07); }
-#pfTl .acc__body { background: var(--op-accent, #E8A33D); border-color: #f3c274; }
-#pfTl .side-title { color: var(--op-accent, #E8A33D); }
-#pfTl .avatar { border-color: var(--op-accent, #E8A33D); color: var(--op-accent, #E8A33D); box-shadow: 0 0 16px rgba(232,163,61,.3); background: rgba(232,163,61,.06); }
-#pfTl .prof .aim { color: var(--op-accent, #E8A33D); }
+/* 主水渍：冷青实底，feTurbulence 位移出不规则边缘，从左侧蔓延铺开 */
+.op__exp .acc__body::before {
+  content: ''; position: absolute; inset: -7px; z-index: 2;
+  background: var(--op-accent);
+  filter: url(#inkBleed);
+  transform: scale(.04); transform-origin: 12% 50%;
+  opacity: 0;
+  transition: transform .74s cubic-bezier(.16,.84,.32,1), opacity .34s ease;
+}
+/* 渗透残留：更大、更淡、边缘更破且带模糊，展开后留一圈不规则渗痕 */
+.op__exp .acc__body::after {
+  content: ''; position: absolute; inset: -17px; z-index: 1;
+  background: rgba(13,148,136,.42);
+  filter: url(#inkSeep);
+  transform: scale(.04); transform-origin: 12% 50%;
+  opacity: 0;
+  transition: transform .95s cubic-bezier(.16,.84,.32,1) .07s, opacity .55s ease .07s;
+}
+.op__exp .acc.revealed .acc__body::before,
+.op__exp .acc.revealed .acc__body::after { transform: scale(1); opacity: 1; }
+
+.op__exp .acc__body li { color: #f0fdfa; }
+.op__exp .acc__body li b { color: #ffffff; }
+.op__exp .acc__body .hint { color: #ffffff; background: rgba(0,0,0,.16); }
+.op__exp .acc:hover { border-color: var(--op-accent); background: rgba(13,148,136,.07); }
 
 /* 窄屏回退：单列 */
 @media (max-width: 860px) {
@@ -973,8 +930,6 @@ body::after {
   .op__certs { --g12-gap: 5px 10px; }
   .op__certs > .op__cert { grid-column: span 6; } /* 3列 → 2列 */
   .op__exp > .acc { grid-column: span 12; }      /* 2列 → 1列 */
-  .split { grid-template-columns: 1fr; }
-  .split > * { grid-column: auto; }
 }
 
 /* ============================================================
@@ -1005,7 +960,6 @@ html.no-snap { scroll-snap-type: none; }
   .hero__title-en .ch,
   .section__head, .news__item, .card, .module,
   .timeline__panel, .about__stat,
-  .profile__layout .prof, .profile__layout .sec-title,
   .profile__layout .strength, .profile__layout .acc {
     opacity: 1 !important;
     transform: none !important;
@@ -1013,6 +967,10 @@ html.no-snap { scroll-snap-type: none; }
     animation: none !important;
   }
   .hud, .seg-line { opacity: 1 !important; transform: none !important; }
+  /* 档案水渍展开：降级下直接铺满，不做位移/滤镜动画 */
+  .op__exp .acc__body::before, .op__exp .acc__body::after {
+    transform: scale(1) !important; opacity: 1 !important; transition: none !important;
+  }
   .profile__layout { visibility: hidden; }
   .profile__layout.show { visibility: visible; }
 }
