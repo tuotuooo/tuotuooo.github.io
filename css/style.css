@@ -37,6 +37,9 @@ body {
   letter-spacing: 0.02em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  /* 全站禁止文本选中：左键长按拖动不再出现蓝色高亮选区，避免破坏卡面/特效视觉 */
+  -webkit-user-select: none;
+  user-select: none;
 }
 a { color: inherit; text-decoration: none; }
 
@@ -396,6 +399,84 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .card__back--meteor > .card__back-text { color: #b6dcd6; }
 .card__back--meteor > .card__back-tag { color: #b6f0e4; border-color: rgba(86,224,208,.45); background: rgba(8,22,24,.45); }
 .card__back--meteor .card__back-ascii { color: #9fe6d8; }
+/* K-03 玻璃裂纹显形：不设独立底色，沿用 .card__back--fx 通用深蓝灰底；
+   雾层只负责模糊，点击负责擦清与裂纹。 */
+.card__back--glass > .card__code--back { color: rgba(255,255,255,.96); text-shadow: 0 1px 8px rgba(8,6,24,.85); }
+.card__back--glass > .card__back-title { color: #fff; text-shadow: 0 1px 10px rgba(8,6,24,.9); }
+.card__back--glass > .card__back-text { color: #eef0ff; text-shadow: 0 1px 8px rgba(8,6,24,.9); }
+.card__back--glass > .card__back-tag { color: #f4eaff; border-color: rgba(219,180,255,.5); background: rgba(20,10,40,.55); text-shadow: 0 1px 6px rgba(8,6,24,.8); }
+.card__back--glass .card__back-ascii { color: #d8caf5; text-shadow: 0 1px 6px rgba(8,6,24,.8); }
+/* K-03 挖空式裂纹：用 :has() 精确锁定该卡（seed 在内部 art 上，父卡无钩子）。
+   背面自身底色/毛玻璃移交给可挖洞的 .glass-veil 层，本层透明，裂纹洞才能透出下方正面；
+   文字层 z-index:1 在遮罩之上，不受挖洞影响。其余五张卡不受影响。 */
+.card:has(.card__back--glass) .card__back--fx {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* SVG mask 定义容器：display 不能是 none（否则 HTML 元素引用 mask 失效），
+   用 0 尺寸 + overflow hidden 隐藏，只提供 <mask> 给 .glass-veil 引用。 */
+.glass-veil-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* 可挖空遮罩层：半透明深蓝灰底 + blur(6px) 把下方正面糊成虚化暖光（对齐 K-02）；
+   mask 由 k03-fx.js 内联设置（裂纹处挖空）。洞外=虚化正面，洞内=100%清晰正面，
+   用"周围虚、裂缝实"反衬裂缝清晰。洞缘灰环做柔化过渡。 */
+.glass-veil {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  background: linear-gradient(135deg, rgba(16,21,44,.72), rgba(10,15,30,.68));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+/* 正面保持 100% 清晰（不模糊、不压暗）：模糊交给遮罩层的 backdrop-filter，
+   洞内无遮罩即透出这份清晰正面，洞外被遮罩糊化。 */
+.card:has(.card__back--glass).revealed .card__front {
+  filter: none;
+  opacity: 1;
+}
+/* 折射显形层：点击时以 clip-path 从点击点扩散；按用户要求不做任何提亮
+   （去掉 brightness/saturate/screen/白光/模糊），点击的视觉反馈完全交给
+   雾层擦清 + 白色裂纹，画面绝不变亮、清晰度不受影响。保留结构与动画开关不变。
+   位于 canvas 之后、SVG 裂纹之前、文字(z-index:1)之前，故不压字。 */
+.glass-refract {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0;
+  clip-path: circle(0% at var(--rx, 50%) var(--ry, 50%));
+  -webkit-clip-path: circle(0% at var(--rx, 50%) var(--ry, 50%));
+  transition: clip-path .38s cubic-bezier(.2,.75,.3,1), opacity .16s ease;
+}
+.card__back--glass.is-cracked .glass-refract {
+  opacity: 1;
+  clip-path: circle(200% at var(--rx, 50%) var(--ry, 50%));
+  -webkit-clip-path: circle(200% at var(--rx, 50%) var(--ry, 50%));
+}
+/* 裂纹 SVG 层：path 由 JS 逐条描边生长，但按用户要求「裂缝100透明」——
+   线体本身完全透明、不画辉光，裂纹只作为遮罩挖空的骨架（挖洞透出正面），
+   视觉上裂缝是纯透明区域而非白线。 */
+.card__back-cracks {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  width: 100%; height: 100%;
+}
+.card__back-cracks path {
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: none;
+}
+/* 起雾层：按用户要求去掉揭示后的那层模糊——不再叠加颜色、也不再 blur，
+   揭示后文字保持清晰。雾层保留为透明空结构（不挡点击），点击反馈交给白色裂纹。 */
+.glass-frost {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--fr, 0px) at var(--fcx, 50%) var(--fcy, 50%), transparent 0, transparent calc(var(--fr, 0px) - 7px), #000 var(--fr, 0px));
+  mask-image: radial-gradient(circle var(--fr, 0px) at var(--fcx, 50%) var(--fcy, 50%), transparent 0, transparent calc(var(--fr, 0px) - 7px), #000 var(--fr, 0px));
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.card.revealed .card__back--glass .glass-frost { opacity: 1; }
+/* 受击瞬间玻璃边缘闪一下（案例 .glass.is-cracked） */
+.card__back--glass.is-cracked {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.12), 0 18px 60px rgba(0,0,0,.3);
+}
 .card__art {
   height: 230px; position: relative; display: flex; align-items: flex-end; padding: 16px;
   background:
