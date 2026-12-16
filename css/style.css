@@ -738,9 +738,104 @@ body::after {
 }
 
 /* ---------- 个人档案 / 简历屏 ---------- */
+/* 整屏主题保持不变：档案屏不再接管底色，仍是全站深底 #070a0f。
+   面板自身换成能跟黑底过渡的中灰，背景铺满起伏波浪的砂砾点阵。 */
+
 /* 单屏紧凑排版：整屏正好一页，不依赖内部滑动条；详情点击弹出浮层 */
-.section--profile { justify-content: flex-start; }
+.section--profile { justify-content: flex-start; isolation: isolate; }
 .section--profile .section__head { margin-bottom: 14px; }
+/* 档案屏背景：青绿砂砾点阵铺满整屏，四条左右交错的宽扁波带做亮度起伏，
+   连成一条起伏的波浪；waveBleed 把波带揉成不规则水渍。
+   过渡分层（本次只改下层，不碰纸面/边框/文字律动）：
+   ① 纸边柔光环——紧贴纸面外一圈较亮的青绿，消除白纸硬边与点阵的断层；
+   ② 两档点阵——密档 + 疏档叠加，近处显密、远处只剩疏点，形成由密到疏的密度梯度；
+   ③ 遮罩从中心就缓慢衰减（不再 62% 内全亮），点阵亮度从纸边向外连续递减，
+      一路接到屏幕边缘消失，和水渍斑块、波浪共用同一衰减体系，过渡不再断层。 */
+.section--profile::before {
+  content: ''; position: absolute; inset: -60px -40px; z-index: -2;
+  pointer-events: none;
+  background:
+    /* 纸边柔光环：半径落在纸边外一圈，向内被纸盖住、向外淡出，衔接白纸硬边 */
+    radial-gradient(ellipse 58% 52% at 50% 48%, transparent 52%, rgba(13,148,136,.30) 66%, rgba(13,148,136,.10) 82%, transparent 97%),
+    /* 四条左右交错波带，做明暗起伏 */
+    radial-gradient(ellipse 118% 14% at 20% 16%, rgba(13,148,136,.28), transparent 70%),
+    radial-gradient(ellipse 118% 14% at 80% 38%, rgba(13,148,136,.28), transparent 70%),
+    radial-gradient(ellipse 118% 14% at 20% 60%, rgba(13,148,136,.28), transparent 70%),
+    radial-gradient(ellipse 118% 14% at 80% 82%, rgba(13,148,136,.28), transparent 70%),
+    /* 两档点阵：近档密而亮、远档疏而淡，叠出由密到疏的颗粒梯度 */
+    radial-gradient(circle at 2.5px 2.5px, rgba(13,148,136,.42) 0 .95px, transparent 1.25px),
+    radial-gradient(circle at 6px 6px, rgba(13,148,136,.22) 0 1.15px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 11px 11px, 19px 19px;
+  /* 遮罩从中心就开始缓慢递减：纸边处仍亮，向外平滑淡出，不再靠外围一刀切 */
+  -webkit-mask-image: radial-gradient(ellipse 92% 78% at 50% 48%, #000 0%, #000 34%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.32) 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 78% at 50% 48%, #000 0%, #000 34%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.32) 72%, transparent 100%);
+  filter: url(#waveBleed);
+}
+/* 下层密度梯度层：比远场更密的点阵，用环形遮罩只让它在纸边外一圈显现，
+   向内被白纸覆盖、向外衰减 → 近纸面密、向外渐疏，和远场疏点阵叠出连续过渡。
+   同 waveBleed 一起位移，边缘同样是不规则水痕；进场随纸面溶解恢复后静止。 */
+.profile__dots {
+  position: absolute; inset: -60px -40px; z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 2.6px 2.6px, rgba(13,148,136,.62) 0 1.15px, transparent 1.55px);
+  background-size: 10px 10px;
+  filter: url(#waveBleed);
+  /* 环形遮罩：中心 (被纸盖) 不显示，纸边外一圈最显，再向外淡出。
+     far 椭圆决定环的外沿，靠 inner 的 transparent 挖空中心。 */
+  -webkit-mask-image:
+    radial-gradient(ellipse 84% 70% at 50% 48%, transparent 0 40%, #000 54%, rgba(0,0,0,.5) 70%, transparent 92%);
+  mask-image:
+    radial-gradient(ellipse 84% 70% at 50% 48%, transparent 0 40%, #000 54%, rgba(0,0,0,.5) 70%, transparent 92%);
+}
+body.loaded .section--profile.in .profile__dots {
+  animation:
+    dissolveSettle 3.1s cubic-bezier(.2,.7,.3,1) .3s backwards,
+    dotDriftDense 26s linear 3.3s infinite;
+}
+@keyframes dotDriftDense {
+  from { background-position: 0 0; }
+  to   { background-position: -10px -10px; }
+}
+/* 周边水渍斑块：几块大小不一的青绿渍，用"边缘深、中间浅"的环形渐变模拟
+   真实水渍的咖啡环，再经 stainEdge 强位移揉出清晰可辨的不规则毛边。
+   静止后是可见的水痕底纹，进场延后到面板展开后溶解聚拢，确保人眼能看见。 */
+.section--profile::after {
+  content: ''; position: absolute; inset: -60px -40px; z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 27% 21% at 17% 29%, transparent 40%, rgba(13,148,136,.30) 62%, rgba(13,148,136,.10) 76%, transparent 92%),
+    radial-gradient(ellipse 31% 17% at 81% 25%, transparent 42%, rgba(13,148,136,.24) 63%, rgba(13,148,136,.08) 78%, transparent 93%),
+    radial-gradient(ellipse 29% 23% at 74% 68%, transparent 40%, rgba(13,148,136,.28) 62%, rgba(13,148,136,.09) 77%, transparent 92%),
+    radial-gradient(ellipse 25% 19% at 27% 80%, transparent 43%, rgba(13,148,136,.22) 64%, rgba(13,148,136,.07) 79%, transparent 94%);
+  /* 水渍同样从中心渐进衰减，边缘缓缓融进点阵场，不再外围一刀切 */
+  -webkit-mask-image: radial-gradient(ellipse 90% 74% at 50% 48%, #000 0%, #000 40%, rgba(0,0,0,.7) 58%, rgba(0,0,0,.3) 78%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 74% at 50% 48%, #000 0%, #000 40%, rgba(0,0,0,.7) 58%, rgba(0,0,0,.3) 78%, transparent 100%);
+  filter: url(#stainEdge);
+}
+body.loaded .section--profile.in::before {
+  animation:
+    dissolveSettle 3.1s cubic-bezier(.2,.7,.3,1) .2s backwards,
+    dotDrift 26s linear 3.3s infinite;
+}
+body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-bezier(.2,.7,.3,1) .4s backwards; }
+/* 水痕持续流动：点阵网格缓慢平移一个格距（13px）后无缝循环，像浮游物顺流移动。
+   溶解动画结束后（3.3s）才开始漂移，两者作用在不同属性上互不覆盖。 */
+/* 7 层背景：柔光环 + 4 波带固定，两档点阵各按自身格距平移，无缝循环 */
+@keyframes dotDrift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to   { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, -11px -11px, -19px -19px; }
+}
+@keyframes dissolveSettle {
+  0%   { opacity: 0; transform: scale(1.14); filter: url(#waveBleed) blur(15px); }
+  45%  { opacity: .72; filter: url(#waveBleed) blur(5px); }
+  75%  { opacity: 1; transform: scale(1.02); filter: url(#waveBleed) blur(1.5px); }
+  100% { opacity: 1; transform: none; filter: url(#waveBleed) blur(0); }
+}
+@keyframes dissolveStain {
+  0%   { opacity: 0; transform: scale(.90); filter: url(#stainEdge) blur(18px); }
+  55%  { opacity: .55; filter: url(#stainEdge) blur(6px); }
+  100% { opacity: 1; transform: none; filter: url(#stainEdge) blur(0); }
+}
 .profile__wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 8px; display: grid; align-items: start; }
 
 /* 视图容器：时间线视图已移除，仅档案分栏单视图；进场仍由 .show 驱动 */
@@ -794,36 +889,149 @@ body::after {
 .profile__layout .strength,
 .profile__layout .acc { opacity: 0; }
 .profile__layout.show .strength,
-.profile__layout.show .acc { animation: pfFadeUp .6s cubic-bezier(.2,.8,.2,1) forwards; }
+/* 进场 pfFadeUp 作用于 opacity/transform，律动 surfaceBob 作用于独立 translate 属性，
+   二者属性不重叠可并列；负延迟按 --pi 错相，形成水面次第起伏 */
+.profile__layout.show .acc { animation: pfFadeUp .6s cubic-bezier(.2,.8,.2,1) forwards, surfaceBob 5.6s ease-in-out calc(var(--pi, 0) * -.34s) infinite; }
 
 /* 退场：翻走时整体反向收起（与主站其他屏一致） */
 .section.out .profile__layout { opacity: 0 !important; transform: translateY(-34px); transition: opacity .9s ease, transform .9s ease; }
 
 @keyframes pfFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-/* ---------- 战术干员档案面板（仅 #pfCard，白灰主题 + 冷青点缀） ---------- */
+/* ---------- 战术干员档案面板（仅 #pfCard，纯白纸 + 深墨青点缀） ---------- */
 .op {
-  --op-accent: #0d9488;   /* 深冷青：白底上可读的点缀色 */
-  --op-bg: #f4f6f8;       /* 白灰底 */
-  --op-panel: #ffffff;    /* 卡片白 */
-  --op-line: #dde3e9;     /* 浅灰描边 */
-  --op-text: #1f2937;     /* 深灰主字 */
-  --op-dim: #6b7785;      /* 中灰次字 */
-  border: 1px solid var(--op-line);
-  background: var(--op-bg);
+  /* 青绿+近白主题：纸底 #F4F6F8、点缀 #0D9488（用户选定整套配色）。
+     #0D9488 在浅底仅 3.46，故色块/波带用它，小字与展开水渍用加深档
+     #0B7A6E（4.82）保证 WCAG AA；主/次字压深。全站深底金橙主题不变。 */
+  --op-accent: #0D9488;      /* 青绿主视觉：色块/进度条/波带/图标 */
+  --op-accent-deep: #0B7A6E; /* 加深青绿：小字与水渍实底，浅底 4.82 */
+  --op-bg: #F4F6F8;          /* 近白浅灰纸底 */
+  --op-panel: #ffffff;       /* 纯白卡片，浮在浅灰纸上留层次 */
+  --op-line: rgba(13,148,136,.22); /* 青绿淡描边 */
+  --op-text: #1f2937;        /* 深灰主字：浅底 13.55 */
+  --op-dim: #475569;         /* 次字：浅底 6.99 */
+  position: relative; isolation: isolate;
   color: var(--op-text);
-  border-radius: 4px;
-  padding: 14px 18px 16px;
+  padding: 18px 22px 20px;
+  /* 已去掉跟随鼠标的漂移：面板完全静止，边界稳定。
+     自主律动只保留文字元素的 surfaceBob 与框层的 edgeWobble。 */
 }
+/* ---------- 水滴进场：一滴水落下 → 中灰纸洇开 → 内容依次浮现 ---------- */
+/* 纸底层：规则矩形、静止不动（用户明确要求"规则的 div"）。
+   纸的干净边缘不再做形变——不规则律动由独立框层 .op__edge 承担，
+   这样内容区绝对稳定，只有框的边缘在动。内层用圆形 clip-path 做进场洇开。 */
+.op__paper {
+  position: absolute; inset: 0; z-index: -2;
+  pointer-events: none;
+}
+.op__paper i {
+  display: block; width: 100%; height: 100%;
+  background:
+    repeating-linear-gradient(0deg, rgba(11,122,110,.012) 0 1px, transparent 1px 4px),
+    var(--op-bg);
+  border-radius: 4px;
+  /* 边缘和谐：纸边内侧叠一圈由内向外渐浓的淡青绿内发光，作为
+     「白纸→青绿律动框」的色阶桥梁，消除白纸硬切到青绿的割裂感。
+     形状仍是规则矩形、位置静止，只是边缘颜色过渡柔和。 */
+  box-shadow:
+    inset 0 0 22px 2px rgba(13,148,136,.16),
+    inset 0 0 6px 0 rgba(13,148,136,.20);
+}
+/* 展开前的波纹涟漪：水滴触底后，3 道同心细环自落点依次扩散淡出。
+   只在入场出现，不常驻；backwards 让延迟期间保持 0% 帧的 opacity 0。 */
+.op__ripple {
+  position: absolute; left: 50%; top: 38%; z-index: -1;
+  pointer-events: none;
+}
+.op__ripple i {
+  position: absolute; left: 0; top: 0;
+  width: 240px; height: 240px; margin: -120px 0 0 -120px;
+  border-radius: 50%; border: 1px solid rgba(13,148,136,.55);
+  box-shadow: 0 0 16px rgba(13,148,136,.20), inset 0 0 16px rgba(244,246,248,.30);
+  opacity: 0;
+}
+.profile__layout.show .op__ripple i:nth-child(1) { animation: rippleOut 1.25s cubic-bezier(.2,.7,.3,1) .42s backwards; }
+.profile__layout.show .op__ripple i:nth-child(2) { animation: rippleOut 1.25s cubic-bezier(.2,.7,.3,1) .61s backwards; }
+.profile__layout.show .op__ripple i:nth-child(3) { animation: rippleOut 1.25s cubic-bezier(.2,.7,.3,1) .80s backwards; }
+@keyframes rippleOut {
+  0%   { opacity: 0; transform: scale(.05); border-color: rgba(244,246,248,.95); }
+  16%  { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.1); border-color: rgba(13,148,136,0); }
+}
+/* 水滴：从面板中上方落下，落到位后放大淡出，作为涟漪与洇开的引子 */
+.op__drop {
+  position: absolute; left: 50%; top: 38%; z-index: 3;
+  width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 34% 28%,
+    rgba(244,246,248,.95) 0%, rgba(244,246,248,.42) 42%,
+    rgba(13,148,136,.30) 70%, transparent 82%);
+  box-shadow: 0 0 12px rgba(244,246,248,.50), 0 0 24px rgba(13,148,136,.32);
+}
+.profile__layout.show .op__drop { animation: dropFall .77s cubic-bezier(.3,.1,.5,1) backwards; }
+@keyframes dropFall {
+  0%   { opacity: 0; transform: translateY(-90px) scale(.5); }
+  22%  { opacity: 1; }
+  62%  { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(0) scale(2.8); }
+}
+/* 中灰纸面：涟漪之后以圆形水渍自落点洇开，面板外砂砾层稍慢向外走完。
+   backwards 让进场瞬间停在未洇开态，动画结束后回到基础完整态
+   （不留常驻 clip-path，避免影响内部条目 hover 展开）。 */
+.profile__layout.show .op__paper i { animation: dropSpread 1.52s cubic-bezier(.2,.7,.3,1) .90s backwards; }
+@keyframes dropSpread {
+  from { clip-path: circle(0%  at 50% 38%); }
+  to   { clip-path: circle(85% at 50% 38%); }
+}
+/* 不规则律动框：套在规则纸面外的一层独立框，只有它的边缘在动。
+   规则矩形边框经 SVG 位移滤镜 #edgeWobble 揉成不规则水渍边；滤镜内
+   baseFrequency 持续变化 → 边缘像水面一样缓缓蠕动。纸面与内容始终静止。
+   z-index -1：在纸面(-2)之上、内容(0)之下，inset 内缩不压文字。 */
+/* 边缘和谐重构：不再是一条 5px 实心线（线=边界=割裂），而是三段连续色阶——
+   ① 向纸内渗的柔光（内）→ ② 一条更细更淡的青绿线（保留律动框的骨架）
+   → ③ 向外散进背景的柔光（外）。三层经同一个 edgeWobble 位移，一起蠕动，
+   整条边成为一段「水岸过渡带」而非贴上去的绳子，和白纸、黑底都接得上。 */
+.op__edge {
+  position: absolute; inset: 4px; z-index: -1;
+  pointer-events: none;
+  border: 2px solid rgba(13,148,136,.42);
+  border-radius: 8px;
+  box-shadow:
+    /* 向内渗进白纸的柔光，与纸面内发光衔接 */
+    inset 0 0 16px 3px rgba(13,148,136,.12),
+    /* 紧贴细线的一层浅晕，给线一个软底 */
+    0 0 0 4px rgba(13,148,136,.10),
+    /* 向外散进背景点阵的柔光 */
+    0 0 22px 7px rgba(13,148,136,.16);
+  filter: url(#edgeWobble);
+}
+/* 随纸面铺开后淡入，不做任何位移/缩放 */
+.profile__layout.show .op__edge { animation: edgeIn 1.1s ease-out 1.2s backwards; }
+@keyframes edgeIn { from { opacity: 0; } to { opacity: 1; } }
+/* 依次浮现：顶部条 → 左栏 → 四个内容块；每块标题先于文字 0.10s。
+   --d 定义在块上并向后代继承，供经历条目等子元素复用同一节奏。 */
+@keyframes dropFade {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.profile__layout.show .op__top  { animation: dropFade .8s ease-out 1.44s backwards; }
+.profile__layout.show .op__side { animation: dropFade .8s ease-out 1.60s backwards, surfaceBob 5.6s ease-in-out calc(var(--pi, 0) * -.34s) infinite; }
+.op__block           { --d: 1.76s; }
+.op__block:nth-child(1) { --d: 1.76s; }
+.op__block:nth-child(2) { --d: 1.98s; }
+.op__block:nth-child(3) { --d: 2.21s; }
+.op__block:nth-child(4) { --d: 2.43s; }
+.profile__layout.show .op__block > .op__h       { animation: dropFade .77s ease-out var(--d) backwards; }
+.profile__layout.show .op__block > :not(.op__h) { animation: dropFade .77s ease-out calc(var(--d) + .16s) backwards; }
 .op__top {
   display: flex; align-items: center; justify-content: space-between;
   border-bottom: 1px solid var(--op-line); padding-bottom: 9px; margin-bottom: 12px;
 }
 .op__code { font-family: var(--font-en); font-size: 11px; letter-spacing: 1.5px; color: var(--op-dim); }
-.op__rank { font-size: 12px; color: var(--op-accent); letter-spacing: 1px; white-space: nowrap; }
+.op__rank { font-size: 12px; color: var(--op-accent-deep); letter-spacing: 1px; white-space: nowrap; }
 .op__rank em {
   font-family: var(--font-en); font-style: normal; font-size: 11px;
-  color: var(--op-bg); background: var(--op-accent); margin-left: 8px;
+  color: var(--op-bg); background: var(--op-accent-deep); margin-left: 8px;
   padding: 1px 7px; border-radius: 2px;
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
@@ -835,14 +1043,14 @@ body::after {
   padding: 12px 12px 14px;
 }
 .op__avatar {
-  height: 92px; border: 1px solid var(--op-accent); background: rgba(13,148,136,.05);
+  height: 92px; border: 1px solid var(--op-line); background: rgba(13,148,136,.05);
   display: flex; align-items: center; justify-content: center;
-  font-size: 40px; color: var(--op-accent); border-radius: 2px;
+  font-size: 40px; color: var(--op-accent-deep); border-radius: 2px;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
 .op__name { font-family: var(--font-en); font-size: 17px; font-weight: 700; letter-spacing: 1px; margin-top: 10px; }
 .op__role { font-size: 11px; color: var(--op-dim); line-height: 1.6; margin-top: 4px; }
-.op__status { font-size: 10.5px; color: var(--op-accent); letter-spacing: 1px; margin-top: 6px; }
+.op__status { font-size: 10.5px; color: var(--op-accent-deep); letter-spacing: 1px; margin-top: 6px; }
 .op__stats-title {
   font-size: 10.5px; color: var(--op-dim); letter-spacing: 1.5px;
   margin: 12px 0 6px; padding-top: 9px; border-top: 1px solid var(--op-line);
@@ -851,14 +1059,14 @@ body::after {
 .op__stat span { width: 30px; color: var(--op-dim); flex: none; }
 .op__bar { flex: 1; height: 5px; background: var(--op-line); border-radius: 1px; overflow: hidden; }
 .op__bar i { display: block; height: 100%; background: var(--op-accent); }
-.op__stat b { width: 18px; text-align: right; color: var(--op-accent); font-family: var(--font-en); }
+.op__stat b { width: 18px; text-align: right; color: var(--op-accent-deep); font-family: var(--font-en); }
 
 /* 右：四块内容 */
 .op__main { min-width: 0; }
 .op__block { margin-bottom: 12px; }
 .op__block:last-child { margin-bottom: 0; }
 .op__h {
-  font-size: 11px; font-weight: 700; color: var(--op-accent); letter-spacing: 1.5px;
+  font-size: 11px; font-weight: 700; color: var(--op-accent-deep); letter-spacing: 1.5px;
   margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--op-line);
   display: flex; align-items: baseline; gap: 9px;
 }
@@ -883,13 +1091,13 @@ body::after {
 .op__exp { --g12-gap: 5px 8px; align-content: start; } /* g12 + 5×span-6 */
 .op__exp .acc { margin-bottom: 0; border-color: var(--op-line); background: var(--op-panel); }
 .op__exp .acc__head { padding: 6px 10px; }
-.op__exp .acc__caret { color: var(--op-accent); }
+.op__exp .acc__caret { color: var(--op-accent-deep); }
 .op__exp .item-head .t { color: var(--op-text); font-size: 12.5px; }
-.op__exp .item-head .s { color: var(--op-accent); font-size: 11px; }
+.op__exp .item-head .s { color: var(--op-accent-deep); font-size: 11px; }
 .op__exp .item-head .d { color: var(--op-dim); }
-.op__exp .badge { color: var(--op-accent); background: rgba(13,148,136,.12); border-color: rgba(13,148,136,.4); }
+.op__exp .badge { color: var(--op-accent-deep); background: rgba(13,148,136,.12); border-color: rgba(13,148,136,.4); }
 .op__exp .acc__sum { color: var(--op-dim); padding: 0 10px 6px 26px; font-size: 11px; }
-/* 经历展开：水渍在纸上蔓延 —— 不规则冷青主渍 + 外围渗透残留，文字独立保持清晰 */
+/* 经历展开：水渍在纸上蔓延 —— 不规则青绿主渍 + 外围渗透残留，文字独立保持清晰 */
 .op__exp .acc__body {
   background: transparent; border: 0; box-shadow: none; color: #ffffff;
   opacity: 1; visibility: hidden; transform: none;                /* 容器常驻，显隐交给水渍层 */
@@ -897,10 +1105,10 @@ body::after {
 .op__exp .acc.revealed .acc__body { opacity: 1; visibility: visible; transform: none; }
 .op__exp .acc__body > ul { position: relative; z-index: 3; margin: 0; }
 
-/* 主水渍：冷青实底，feTurbulence 位移出不规则边缘，从左侧蔓延铺开 */
+/* 主水渍：青绿实底，feTurbulence 位移出不规则边缘，从左侧蔓延铺开 */
 .op__exp .acc__body::before {
   content: ''; position: absolute; inset: -7px; z-index: 2;
-  background: var(--op-accent);
+  background: var(--op-accent-deep);
   filter: url(#inkBleed);
   transform: scale(.04); transform-origin: 12% 50%;
   opacity: 0;
@@ -909,7 +1117,7 @@ body::after {
 /* 渗透残留：更大、更淡、边缘更破且带模糊，展开后留一圈不规则渗痕 */
 .op__exp .acc__body::after {
   content: ''; position: absolute; inset: -17px; z-index: 1;
-  background: rgba(13,148,136,.42);
+  background: rgba(11,122,110,.42);
   filter: url(#inkSeep);
   transform: scale(.04); transform-origin: 12% 50%;
   opacity: 0;
@@ -922,6 +1130,21 @@ body::after {
 .op__exp .acc__body li b { color: #ffffff; }
 .op__exp .acc__body .hint { color: #ffffff; background: rgba(0,0,0,.16); }
 .op__exp .acc:hover { border-color: var(--op-accent); background: rgba(13,148,136,.07); }
+
+/* 已去掉跟随鼠标的 --ex/--ey 让开交互，六类元素不再随指针移动、错位。
+   展开卡仅保留 border/background 的 hover 过渡。 */
+.op__exp .acc { transition: border-color .25s ease, background .25s ease; }
+
+/* 持续水面律动：用独立的 translate 属性做缓慢起伏，不再叠加任何鼠标位移。
+   --pi 是 JS 按 DOM 顺序写入的相位序号，负 animation-delay 让各元素错相起浮，
+   像一列波浪次第扫过面板。幅度克制，不干扰阅读。 */
+.op__block, .op__stat, .op__cert, .op__adv-item {
+  animation: surfaceBob 5.6s ease-in-out calc(var(--pi, 0) * -.34s) infinite;
+}
+@keyframes surfaceBob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -3.2px; }
+}
 
 /* 窄屏回退：单列 */
 @media (max-width: 860px) {
@@ -971,6 +1194,23 @@ html.no-snap { scroll-snap-type: none; }
   .op__exp .acc__body::before, .op__exp .acc__body::after {
     transform: scale(1) !important; opacity: 1 !important; transition: none !important;
   }
+  /* 档案水滴进场：降级下纸面与内容直接完整显示，水滴不出现 */
+  .op__paper i, .op__top, .op__side,
+  .op__block > .op__h, .op__block > :not(.op__h) {
+    animation: none !important; clip-path: none !important;
+    opacity: 1 !important; transform: none !important;
+  }
+  /* 降级：不规则律动框回归静止规则框（滤镜/进场全关），SVG 蠕动由 .ink-defs 暂停 */
+  .op__drop, .op__ripple { display: none !important; }
+  .op__edge { filter: none !important; animation: none !important; opacity: 1 !important; }
+  .section--profile::before, .section--profile.in::before, body.loaded .section--profile.in::before,
+  .section--profile::after, .section--profile.in::after, body.loaded .section--profile.in::after,
+  .profile__dots, body.loaded .section--profile.in .profile__dots { animation: none !important; filter: none !important; transform: none !important; }
+  .op__side, .op__block, .op__stat, .op__cert, .op__adv-item, .op__exp .acc {
+    transform: none !important; transition: none !important;
+    animation: none !important; translate: none !important;
+  }
+  .op { transform: none !important; transition: none !important; }
   .profile__layout { visibility: hidden; }
   .profile__layout.show { visibility: visible; }
 }
