@@ -662,8 +662,8 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .section.out .timeline__panel,
 .section.out .about__stat {
   opacity: 0;
-  animation: exitFold .62s cubic-bezier(.4,0,.7,.4) both;
-  animation-delay: calc(var(--exit-i, 0) * 55ms);
+  animation: exitFold 1.05s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--exit-i, 0) * 75ms);
 }
 /* 错峰序号：与进场顺序一致，标题先行、条目依次 */
 .section.out .section__head { --exit-i: 0; }
@@ -676,7 +676,7 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 
 @keyframes exitFold {
   from { opacity: 1; transform: none; }
-  to   { opacity: 0; transform: translateY(-30px) scale(.88); }
+  to   { opacity: 0; transform: translateY(-56px) scale(.74); }
 }
 
 @keyframes enterUp   { from { opacity:0; transform: translateY(48px) scale(.96); } to { opacity:1; transform: none; } }
@@ -703,14 +703,14 @@ body::after {
 .hero.out .hero__title,
 .hero.out .hero__desc,
 .hero.out .hero__actions {
-  animation: exitFold .62s cubic-bezier(.4,0,.7,.4) both;
+  animation: exitFold 1.05s cubic-bezier(.2,.8,.2,1) both;
 }
-.hero.out .hero__eyebrow { --exit-i: 0; animation-delay: calc(var(--exit-i) * 55ms); }
-.hero.out .hero__title   { --exit-i: 1; animation-delay: calc(var(--exit-i) * 55ms); }
-.hero.out .hero__desc    { --exit-i: 2; animation-delay: calc(var(--exit-i) * 55ms); }
-.hero.out .hero__actions { --exit-i: 3; animation-delay: calc(var(--exit-i) * 55ms); }
-.hero.out .hero__bg     { opacity:0; transition: opacity .7s ease; }
-.hero.out .hero__scroll { opacity:0; transition: opacity .4s ease; }
+.hero.out .hero__eyebrow { --exit-i: 0; animation-delay: calc(var(--exit-i) * 75ms); }
+.hero.out .hero__title   { --exit-i: 1; animation-delay: calc(var(--exit-i) * 75ms); }
+.hero.out .hero__desc    { --exit-i: 2; animation-delay: calc(var(--exit-i) * 75ms); }
+.hero.out .hero__actions { --exit-i: 3; animation-delay: calc(var(--exit-i) * 75ms); }
+.hero.out .hero__bg     { opacity:0; transition: opacity 1.05s ease; }
+.hero.out .hero__scroll { opacity:0; transition: opacity .6s ease; }
 
 /* ---------- 12 栅格系统（全站布局统一到 12 列） ----------
    · 容器加 .g12；等分子元素加 .span-N（N=1..12）。
@@ -909,7 +909,7 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 
 /* 退场：翻走时整体反向收起（与主站其他屏一致） */
 /* 档案屏退场：整块面板向上折起淡出，与其他内容屏的 exitFold 语言一致 */
-.section.out .profile__layout { animation: exitFold .62s cubic-bezier(.4,0,.7,.4) both !important; }
+.section.out .profile__layout { animation: exitFold 1.05s cubic-bezier(.2,.8,.2,1) both !important; }
 
 @keyframes pfFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
