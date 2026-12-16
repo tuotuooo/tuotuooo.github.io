@@ -652,16 +652,31 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .section.in .about__stat:nth-child(2){animation-delay:.08s}
 .section.in .about__stat:nth-child(3){animation-delay:.16s}
 
-/* 退出动画（翻走时反向收起） */
+/* 退出动画（翻走时逐项错峰收起：缩小 + 上移 + 淡出）
+   不再是整体一起淡出——每个内容块按 --exit-i 依次折起，像机械件逐个归位。
+   动画时长/延迟与 pager 的滚动同步：旧屏滑出视口的过程中正好看到收尾。 */
 .section.out .section__head,
 .section.out .news__item,
 .section.out .card,
 .section.out .module,
 .section.out .timeline__panel,
 .section.out .about__stat {
-  opacity: 0 !important;
-  transform: translateY(-34px);
-  transition: opacity .9s ease, transform .9s ease;
+  opacity: 0;
+  animation: exitFold .62s cubic-bezier(.4,0,.7,.4) both;
+  animation-delay: calc(var(--exit-i, 0) * 55ms);
+}
+/* 错峰序号：与进场顺序一致，标题先行、条目依次 */
+.section.out .section__head { --exit-i: 0; }
+.section.out .news__item:nth-child(2){--exit-i:1} .section.out .news__item:nth-child(3){--exit-i:2}
+.section.out .news__item:nth-child(4){--exit-i:3} .section.out .news__item:nth-child(5){--exit-i:4}
+.section.out .card:nth-child(2){--exit-i:1} .section.out .card:nth-child(3){--exit-i:2}
+.section.out .card:nth-child(4){--exit-i:3} .section.out .card:nth-child(5){--exit-i:4} .section.out .card:nth-child(6){--exit-i:5}
+.section.out .module:nth-child(2){--exit-i:1} .section.out .module:nth-child(3){--exit-i:2} .section.out .module:nth-child(4){--exit-i:3}
+.section.out .about__stat:nth-child(2){--exit-i:1} .section.out .about__stat:nth-child(3){--exit-i:2}
+
+@keyframes exitFold {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(-30px) scale(.88); }
 }
 
 @keyframes enterUp   { from { opacity:0; transform: translateY(48px) scale(.96); } to { opacity:1; transform: none; } }
@@ -683,10 +698,19 @@ body::after {
   opacity:.6; mix-blend-mode: overlay;
 }
 
-/* Hero 退出特效 */
-.hero.out .hero__inner { opacity:0; transform: translateY(-30px) scale(.98); transition: opacity .9s ease, transform .9s ease; }
-.hero.out .hero__bg   { opacity:0; transition: opacity .9s ease; }
-.hero.out .hero__scroll { opacity:0; transition: opacity .9s ease; }
+/* Hero 退出特效：内部四块依次错峰折起，与内容屏退场语言一致 */
+.hero.out .hero__eyebrow,
+.hero.out .hero__title,
+.hero.out .hero__desc,
+.hero.out .hero__actions {
+  animation: exitFold .62s cubic-bezier(.4,0,.7,.4) both;
+}
+.hero.out .hero__eyebrow { --exit-i: 0; animation-delay: calc(var(--exit-i) * 55ms); }
+.hero.out .hero__title   { --exit-i: 1; animation-delay: calc(var(--exit-i) * 55ms); }
+.hero.out .hero__desc    { --exit-i: 2; animation-delay: calc(var(--exit-i) * 55ms); }
+.hero.out .hero__actions { --exit-i: 3; animation-delay: calc(var(--exit-i) * 55ms); }
+.hero.out .hero__bg     { opacity:0; transition: opacity .7s ease; }
+.hero.out .hero__scroll { opacity:0; transition: opacity .4s ease; }
 
 /* ---------- 12 栅格系统（全站布局统一到 12 列） ----------
    · 容器加 .g12；等分子元素加 .span-N（N=1..12）。
@@ -884,7 +908,8 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 .profile__layout.show .acc { animation: pfFadeUp .6s cubic-bezier(.2,.8,.2,1) forwards; }
 
 /* 退场：翻走时整体反向收起（与主站其他屏一致） */
-.section.out .profile__layout { opacity: 0 !important; transform: translateY(-34px); transition: opacity .9s ease, transform .9s ease; }
+/* 档案屏退场：整块面板向上折起淡出，与其他内容屏的 exitFold 语言一致 */
+.section.out .profile__layout { animation: exitFold .62s cubic-bezier(.4,0,.7,.4) both !important; }
 
 @keyframes pfFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
