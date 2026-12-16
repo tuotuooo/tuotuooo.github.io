@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261216harmony" />
+  <link rel="stylesheet" href="css/style.css?v=20261216perf" />
   <link rel="stylesheet" href="css/cursor.css?v=20261121b" />
 </head>
 <body>
@@ -41,26 +41,21 @@
         <feGaussianBlur stdDeviation="3.5" />
       </filter>
       <!-- 背景波浪点阵的溶解水渍：低频位移把铺开的波带揉成不规则水痕，点阵仍可辨 -->
+      <!-- 静态噪声位移滤镜：feTurbulence 只算一次，把规则图形揉成不规则水痕形状。
+           曾给 baseFrequency 加 <animate> 让其持续蠕动，但每帧重算全屏噪声会把档案屏
+           压到 11fps、拖慢自定义光标；改为静态噪声，形状依旧不规则，渲染恢复满帧。 -->
       <filter id="waveBleed" x="-12%" y="-18%" width="124%" height="136%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="23" result="noise">
-          <animate attributeName="baseFrequency" dur="24s" values="0.006 0.011; 0.0085 0.009; 0.006 0.011" repeatCount="indefinite" />
-        </feTurbulence>
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="23" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="G" />
       </filter>
-      <!-- 周边水渍斑块边缘：中高频噪声 + 大位移，把规则椭圆揉成清晰可辨的不规则渍痕；
-           baseFrequency 缓慢来回 → 水渍边缘持续蠕动，像水面下的墨痕游走 -->
+      <!-- 周边水渍斑块边缘：中高频噪声 + 大位移，把规则椭圆揉成清晰可辨的不规则渍痕 -->
       <filter id="stainEdge" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.024" numOctaves="3" seed="41" result="noise">
-          <animate attributeName="baseFrequency" dur="17s" values="0.014 0.024; 0.018 0.019; 0.014 0.024" repeatCount="indefinite" />
-        </feTurbulence>
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.024" numOctaves="3" seed="41" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="46" xChannelSelector="R" yChannelSelector="G" />
       </filter>
-      <!-- 纸面外的不规则律动框：低频位移把规则矩形边框揉成水渍状起伏，
-           baseFrequency 缓慢来回 → 只有框的边缘持续蠕动，纸面与内容静止 -->
+      <!-- 纸面外的不规则框：低频位移把规则矩形边框揉成水渍状起伏，纸面与内容静止 -->
       <filter id="edgeWobble" x="-18%" y="-25%" width="136%" height="150%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="2" seed="29" result="noise">
-          <animate attributeName="baseFrequency" dur="18s" values="0.006 0.013; 0.008 0.011; 0.006 0.013" repeatCount="indefinite" />
-        </feTurbulence>
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="2" seed="29" result="noise" />
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
@@ -515,7 +510,7 @@
   <script src="js/k02-fx.js?v=20261205c"></script>
   <script src="js/k03-fx.js?v=20261212s"></script>
   <script src="js/card-fx.js?v=20261122a"></script>
-  <script src="js/main.js?v=20261216harmony"></script>
+  <script src="js/main.js?v=20261216perf"></script>
   <script src="js/cursor.js?v=20261121c"></script>
 </body>
 </html>

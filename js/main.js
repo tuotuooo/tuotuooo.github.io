@@ -493,22 +493,3 @@
     });
   })();
 })();
-
-/* 档案元素持续水面律动的相位序号：按 DOM 顺序写入 --pi，CSS 用它做负
-   animation-delay，让各元素错相起浮。已去掉跟随鼠标的漂移/让开交互——
-   面板只保留自主的、克制的律动，边界更稳定和谐。 */
-(function () {
-  var op = document.querySelector && document.querySelector('#pfCard .op');
-  if (!op) return;
-  var items = op.querySelectorAll('.op__side, .op__block, .op__stat, .op__cert, .op__adv-item, .op__exp .acc');
-  for (var i = 0; i < items.length; i++) items[i].style.setProperty('--pi', i);
-})();
-
-/* 档案水痕持续蠕动由 SVG <animate> 驱动（feTurbulence baseFrequency），
-   CSS 无法关闭；reduced-motion 下暂停 SVG 时间轴，连同 CSS 降级一起静止 */
-(function () {
-  var mq = window.matchMedia || function () { return { matches: false }; };
-  if (!mq('(prefers-reduced-motion: reduce)').matches) return;
-  var fxSvg = document.querySelector && document.querySelector('.ink-defs');
-  if (fxSvg && fxSvg.pauseAnimations) fxSvg.pauseAnimations();
-})();

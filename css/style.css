@@ -755,8 +755,8 @@ body::after {
   content: ''; position: absolute; inset: -60px -40px; z-index: -2;
   pointer-events: none;
   background:
-    /* 纸边柔光环：半径落在纸边外一圈，向内被纸盖住、向外淡出，衔接白纸硬边 */
-    radial-gradient(ellipse 58% 52% at 50% 48%, transparent 52%, rgba(13,148,136,.30) 66%, rgba(13,148,136,.10) 82%, transparent 97%),
+    /* 纸边柔光环：半径落在纸边外一圈，向内被纸盖住、向外淡出，接住边框外散光 */
+    radial-gradient(ellipse 58% 52% at 50% 48%, transparent 52%, rgba(13,148,136,.34) 66%, rgba(13,148,136,.12) 82%, transparent 97%),
     /* 四条左右交错波带，做明暗起伏 */
     radial-gradient(ellipse 118% 14% at 20% 16%, rgba(13,148,136,.28), transparent 70%),
     radial-gradient(ellipse 118% 14% at 80% 38%, rgba(13,148,136,.28), transparent 70%),
@@ -764,11 +764,14 @@ body::after {
     radial-gradient(ellipse 118% 14% at 80% 82%, rgba(13,148,136,.28), transparent 70%),
     /* 两档点阵：近档密而亮、远档疏而淡，叠出由密到疏的颗粒梯度 */
     radial-gradient(circle at 2.5px 2.5px, rgba(13,148,136,.42) 0 .95px, transparent 1.25px),
-    radial-gradient(circle at 6px 6px, rgba(13,148,136,.22) 0 1.15px, transparent 1.5px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 11px 11px, 19px 19px;
-  /* 遮罩从中心就开始缓慢递减：纸边处仍亮，向外平滑淡出，不再靠外围一刀切 */
-  -webkit-mask-image: radial-gradient(ellipse 92% 78% at 50% 48%, #000 0%, #000 34%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.32) 72%, transparent 100%);
-  mask-image: radial-gradient(ellipse 92% 78% at 50% 48%, #000 0%, #000 34%, rgba(0,0,0,.72) 52%, rgba(0,0,0,.32) 72%, transparent 100%);
+    radial-gradient(circle at 6px 6px, rgba(13,148,136,.22) 0 1.15px, transparent 1.5px),
+    /* 底色衔接：面板周围一圈深底微微泛青，让点阵消失处不直坠纯黑；范围随网格一起收窄 */
+    radial-gradient(ellipse 70% 64% at 50% 48%, rgba(13,148,136,.085), transparent 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 11px 11px, 19px 19px, 100% 100%;
+  /* 范围收窄：点阵只铺到面板外一圈，不再溢出整屏。椭圆收到 66%/60%，
+     中心仍是面板中心(50% 48%)，向外快速淡出，屏边与四角保持干净的深底。 */
+  -webkit-mask-image: radial-gradient(ellipse 66% 60% at 50% 48%, #000 0%, rgba(0,0,0,.85) 30%, rgba(0,0,0,.45) 55%, transparent 88%);
+  mask-image: radial-gradient(ellipse 66% 60% at 50% 48%, #000 0%, rgba(0,0,0,.85) 30%, rgba(0,0,0,.45) 55%, transparent 88%);
   filter: url(#waveBleed);
 }
 /* 下层密度梯度层：比远场更密的点阵，用环形遮罩只让它在纸边外一圈显现，
@@ -783,18 +786,14 @@ body::after {
   /* 环形遮罩：中心 (被纸盖) 不显示，纸边外一圈最显，再向外淡出。
      far 椭圆决定环的外沿，靠 inner 的 transparent 挖空中心。 */
   -webkit-mask-image:
-    radial-gradient(ellipse 84% 70% at 50% 48%, transparent 0 40%, #000 54%, rgba(0,0,0,.5) 70%, transparent 92%);
+    radial-gradient(ellipse 62% 56% at 50% 48%, transparent 0 44%, #000 58%, rgba(0,0,0,.45) 74%, transparent 92%);
   mask-image:
-    radial-gradient(ellipse 84% 70% at 50% 48%, transparent 0 40%, #000 54%, rgba(0,0,0,.5) 70%, transparent 92%);
+    radial-gradient(ellipse 62% 56% at 50% 48%, transparent 0 44%, #000 58%, rgba(0,0,0,.45) 74%, transparent 92%);
 }
+/* 进场溶解聚拢后即静止：曾有 dotDriftDense 无限漂移，但作用在带全屏滤镜的层上
+   每帧都要重算滤镜，拖慢光标；去掉后水痕形状不变，渲染恢复满帧。 */
 body.loaded .section--profile.in .profile__dots {
-  animation:
-    dissolveSettle 3.1s cubic-bezier(.2,.7,.3,1) .3s backwards,
-    dotDriftDense 26s linear 3.3s infinite;
-}
-@keyframes dotDriftDense {
-  from { background-position: 0 0; }
-  to   { background-position: -10px -10px; }
+  animation: dissolveSettle 3.1s cubic-bezier(.2,.7,.3,1) .3s backwards;
 }
 /* 周边水渍斑块：几块大小不一的青绿渍，用"边缘深、中间浅"的环形渐变模拟
    真实水渍的咖啡环，再经 stainEdge 强位移揉出清晰可辨的不规则毛边。
@@ -807,24 +806,16 @@ body.loaded .section--profile.in .profile__dots {
     radial-gradient(ellipse 31% 17% at 81% 25%, transparent 42%, rgba(13,148,136,.24) 63%, rgba(13,148,136,.08) 78%, transparent 93%),
     radial-gradient(ellipse 29% 23% at 74% 68%, transparent 40%, rgba(13,148,136,.28) 62%, rgba(13,148,136,.09) 77%, transparent 92%),
     radial-gradient(ellipse 25% 19% at 27% 80%, transparent 43%, rgba(13,148,136,.22) 64%, rgba(13,148,136,.07) 79%, transparent 94%);
-  /* 水渍同样从中心渐进衰减，边缘缓缓融进点阵场，不再外围一刀切 */
-  -webkit-mask-image: radial-gradient(ellipse 90% 74% at 50% 48%, #000 0%, #000 40%, rgba(0,0,0,.7) 58%, rgba(0,0,0,.3) 78%, transparent 100%);
-  mask-image: radial-gradient(ellipse 90% 74% at 50% 48%, #000 0%, #000 40%, rgba(0,0,0,.7) 58%, rgba(0,0,0,.3) 78%, transparent 100%);
+  /* 水渍范围随点阵一起收窄到面板外一圈，屏边保持干净 */
+  -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 48%, #000 0%, rgba(0,0,0,.8) 34%, rgba(0,0,0,.4) 60%, transparent 90%);
+  mask-image: radial-gradient(ellipse 68% 62% at 50% 48%, #000 0%, rgba(0,0,0,.8) 34%, rgba(0,0,0,.4) 60%, transparent 90%);
   filter: url(#stainEdge);
 }
+/* 进场溶解聚拢后即静止，不再常驻漂移（原因见 .profile__dots 注释） */
 body.loaded .section--profile.in::before {
-  animation:
-    dissolveSettle 3.1s cubic-bezier(.2,.7,.3,1) .2s backwards,
-    dotDrift 26s linear 3.3s infinite;
+  animation: dissolveSettle 3.1s cubic-bezier(.2,.7,.3,1) .2s backwards;
 }
 body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-bezier(.2,.7,.3,1) .4s backwards; }
-/* 水痕持续流动：点阵网格缓慢平移一个格距（13px）后无缝循环，像浮游物顺流移动。
-   溶解动画结束后（3.3s）才开始漂移，两者作用在不同属性上互不覆盖。 */
-/* 7 层背景：柔光环 + 4 波带固定，两档点阵各按自身格距平移，无缝循环 */
-@keyframes dotDrift {
-  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-  to   { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, -11px -11px, -19px -19px; }
-}
 @keyframes dissolveSettle {
   0%   { opacity: 0; transform: scale(1.14); filter: url(#waveBleed) blur(15px); }
   45%  { opacity: .72; filter: url(#waveBleed) blur(5px); }
@@ -889,9 +880,8 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 .profile__layout .strength,
 .profile__layout .acc { opacity: 0; }
 .profile__layout.show .strength,
-/* 进场 pfFadeUp 作用于 opacity/transform，律动 surfaceBob 作用于独立 translate 属性，
-   二者属性不重叠可并列；负延迟按 --pi 错相，形成水面次第起伏 */
-.profile__layout.show .acc { animation: pfFadeUp .6s cubic-bezier(.2,.8,.2,1) forwards, surfaceBob 5.6s ease-in-out calc(var(--pi, 0) * -.34s) infinite; }
+/* 元素上浮后即静止，不再常驻蠕动；缓慢律动只留给不规则框层与底层水痕 */
+.profile__layout.show .acc { animation: pfFadeUp .6s cubic-bezier(.2,.8,.2,1) forwards; }
 
 /* 退场：翻走时整体反向收起（与主站其他屏一致） */
 .section.out .profile__layout { opacity: 0 !important; transform: translateY(-34px); transition: opacity .9s ease, transform .9s ease; }
@@ -913,8 +903,8 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
   position: relative; isolation: isolate;
   color: var(--op-text);
   padding: 18px 22px 20px;
-  /* 已去掉跟随鼠标的漂移：面板完全静止，边界稳定。
-     自主律动只保留文字元素的 surfaceBob 与框层的 edgeWobble。 */
+  /* 已去掉跟随鼠标漂移与元素蠕动：面板内容区完全静止，阅读安稳。
+     缓慢律动只由不规则框层 edgeWobble 与底层水痕承担。 */
 }
 /* ---------- 水滴进场：一滴水落下 → 中灰纸洇开 → 内容依次浮现 ---------- */
 /* 纸底层：规则矩形、静止不动（用户明确要求"规则的 div"）。
@@ -930,12 +920,16 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
     repeating-linear-gradient(0deg, rgba(11,122,110,.012) 0 1px, transparent 1px 4px),
     var(--op-bg);
   border-radius: 4px;
-  /* 边缘和谐：纸边内侧叠一圈由内向外渐浓的淡青绿内发光，作为
-     「白纸→青绿律动框」的色阶桥梁，消除白纸硬切到青绿的割裂感。
+  /* 纸边「洇岸」：不再让白纸硬边直接切到深底。以纸边为界，向内叠青绿内发光、
+     向外洇出三层渐淡青绿晕（贴边实晕→中晕→远晕），和边框外柔光、底层点阵场
+     共用同一支青绿、浓度逐级递减，把「白→青绿→深底」摊成一段有厚度的连续色阶。
      形状仍是规则矩形、位置静止，只是边缘颜色过渡柔和。 */
   box-shadow:
-    inset 0 0 22px 2px rgba(13,148,136,.16),
-    inset 0 0 6px 0 rgba(13,148,136,.20);
+    inset 0 0 26px 3px rgba(13,148,136,.22),
+    inset 0 0 8px 0 rgba(13,148,136,.26),
+    0 0 0 3px rgba(13,148,136,.15),
+    0 0 16px 6px rgba(13,148,136,.20),
+    0 0 36px 12px rgba(13,148,136,.12);
 }
 /* 展开前的波纹涟漪：水滴触底后，3 道同心细环自落点依次扩散淡出。
    只在入场出现，不常驻；backwards 让延迟期间保持 0% 帧的 opacity 0。 */
@@ -994,15 +988,18 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 .op__edge {
   position: absolute; inset: 4px; z-index: -1;
   pointer-events: none;
-  border: 2px solid rgba(13,148,136,.42);
+  /* 线再淡一档（.42→.30），从"绳"退成水岸的脊；真正的厚度交给下面三层晕。 */
+  border: 1px solid rgba(13,148,136,.30);
   border-radius: 8px;
   box-shadow:
-    /* 向内渗进白纸的柔光，与纸面内发光衔接 */
-    inset 0 0 16px 3px rgba(13,148,136,.12),
-    /* 紧贴细线的一层浅晕，给线一个软底 */
-    0 0 0 4px rgba(13,148,136,.10),
-    /* 向外散进背景点阵的柔光 */
-    0 0 22px 7px rgba(13,148,136,.16);
+    /* 向内渗进白纸，与纸面内发光咬合 */
+    inset 0 0 18px 4px rgba(13,148,136,.16),
+    /* 贴脊的一层软晕 */
+    0 0 0 5px rgba(13,148,136,.11),
+    /* 向外散进背景点阵场，三层逐级淡出接住底层 */
+    0 0 18px 6px rgba(13,148,136,.18),
+    0 0 44px 16px rgba(13,148,136,.11),
+    0 0 80px 30px rgba(13,148,136,.055);
   filter: url(#edgeWobble);
 }
 /* 随纸面铺开后淡入，不做任何位移/缩放 */
@@ -1015,7 +1012,7 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
   to   { opacity: 1; transform: none; }
 }
 .profile__layout.show .op__top  { animation: dropFade .8s ease-out 1.44s backwards; }
-.profile__layout.show .op__side { animation: dropFade .8s ease-out 1.60s backwards, surfaceBob 5.6s ease-in-out calc(var(--pi, 0) * -.34s) infinite; }
+.profile__layout.show .op__side { animation: dropFade .8s ease-out 1.60s backwards; }
 .op__block           { --d: 1.76s; }
 .op__block:nth-child(1) { --d: 1.76s; }
 .op__block:nth-child(2) { --d: 1.98s; }
@@ -1135,16 +1132,8 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
    展开卡仅保留 border/background 的 hover 过渡。 */
 .op__exp .acc { transition: border-color .25s ease, background .25s ease; }
 
-/* 持续水面律动：用独立的 translate 属性做缓慢起伏，不再叠加任何鼠标位移。
-   --pi 是 JS 按 DOM 顺序写入的相位序号，负 animation-delay 让各元素错相起浮，
-   像一列波浪次第扫过面板。幅度克制，不干扰阅读。 */
-.op__block, .op__stat, .op__cert, .op__adv-item {
-  animation: surfaceBob 5.6s ease-in-out calc(var(--pi, 0) * -.34s) infinite;
-}
-@keyframes surfaceBob {
-  0%, 100% { translate: 0 0; }
-  50%      { translate: 0 -3.2px; }
-}
+/* 元素已去掉常驻蠕动：上浮进场后保持静止，阅读时内容区绝对安稳。
+   缓慢律动只由不规则框层 edgeWobble 与底层水痕脉动承担。 */
 
 /* 窄屏回退：单列 */
 @media (max-width: 860px) {
@@ -1208,7 +1197,7 @@ html.no-snap { scroll-snap-type: none; }
   .profile__dots, body.loaded .section--profile.in .profile__dots { animation: none !important; filter: none !important; transform: none !important; }
   .op__side, .op__block, .op__stat, .op__cert, .op__adv-item, .op__exp .acc {
     transform: none !important; transition: none !important;
-    animation: none !important; translate: none !important;
+    animation: none !important;
   }
   .op { transform: none !important; transition: none !important; }
   .profile__layout { visibility: hidden; }
