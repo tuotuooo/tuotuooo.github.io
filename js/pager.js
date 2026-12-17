@@ -84,11 +84,7 @@
       onLand(ids[current], current);
     }
 
-    // 主动翻页：三阶段——旧屏消失（看得见）→ 滚动 → 到位落定（看得见）。
-    // 关键：commit() 仍在滚动前调用（它加 .out 触发消失动画、更新导航），
-    // 但 scrollIntoView 延迟 EXIT_MS，等消失动画播完再滚，用户才看得到离场。
-    var EXIT_MS = 480;             // 离场消失动画总时长（含错峰），与 style.css 的 exitVanish 对齐
-    var exitTimer = null;          // 消失阶段定时器
+    // 主动翻页：立即滚动到目标屏（无离场动画），到位后由 onLand 播落定收尾。
     function go(target, opts) {
       target = clamp(target, 0, entries.length - 1);
       // 把"第几个有效 section"换算回 ids 下标，供 commit/hash 使用
@@ -96,40 +92,26 @@
       if (idx === current) return;
       opts = opts || {};
 
-      // 取消尚未执行的离场阶段（快速连翻时以前一次为准）
-      if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-
-      commit(idx, false);          // 旧屏加 .out → 消失动画开始（此刻不滚，看得见）
+      commit(idx, false);          // 更新 in/out 与导航高亮，随后立即滚动
       writeHash(idx);
       if (opts.noScroll) return;
 
       var smooth = !reduceMotion && opts.smooth !== false;
       var el = entries[target].el;
 
-      // 无论平滑与否都先锁住：消失阶段不允许连翻打断
-      animating = true;
-
-      function doScroll() {
-        if (smooth) {
-          // 主路径：监听本屏滚动停止（rAF 节流 + debounce，见下方全局 scroll 监听）。
-          // 辅助路径：scrollend（支持的浏览器更精确）。
-          // 终极兜底：覆盖"消失+滚动"总时长，超时后强制停稳校正。
-          if (unlockTimer) clearTimeout(unlockTimer);
-          unlockTimer = setTimeout(onScrollStopped, UNLOCK_FALLBACK);
-          try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-          catch (e) { el.scrollIntoView(); onScrollStopped(); }
-        } else {
-          try { el.scrollIntoView({ behavior: 'auto', block: 'start' }); }
-          catch (e) { el.scrollIntoView(); }
-          onScrollStopped();
-        }
-      }
-
       if (smooth) {
-        // 旧屏原地消失 EXIT_MS 后才开始滚动 —— 这是"看得见的离场"的核心
-        exitTimer = setTimeout(function () { exitTimer = null; doScroll(); }, EXIT_MS);
+        animating = true;
+        // 主路径：监听本屏滚动停止（rAF 节流 + debounce，见下方全局 scroll 监听）。
+        // 辅助路径：scrollend（支持的浏览器更精确）。
+        // 终极兜底：无论前两者是否触发，超时后强制停稳校正。
+        if (unlockTimer) clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(onScrollStopped, UNLOCK_FALLBACK);
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (e) { el.scrollIntoView(); onScrollStopped(); }
       } else {
-        doScroll();                  // reduceMotion：无动画，直接到位
+        try { el.scrollIntoView({ behavior: 'auto', block: 'start' }); }
+        catch (e) { el.scrollIntoView(); }
+        onScrollStopped();
       }
     }
 

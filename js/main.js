@@ -256,10 +256,6 @@
         el.classList.remove('in'); el.classList.add('out');
         // 清掉上一轮到达时挂的落定动画，避免旧屏常驻 landSettle(both) 填充态
         el.classList.remove('landed');
-        // silent=原生滚动/初始化自愈：旧屏本就在滑走，抑制离场消失动画避免闪；
-        // 主动翻页(silent=false)：保留消失动画，配合 pager 的 EXIT_MS 延迟先播后滚。
-        if (silent) el.classList.add('no-vanish');
-        else el.classList.remove('no-vanish');
       }
     });
 
