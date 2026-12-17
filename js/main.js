@@ -247,8 +247,20 @@
     PAGES.forEach(function (pid) {
       var el = pageEls[pid];
       if (!el) return;
-      if (pid === id) { el.classList.add('in'); el.classList.remove('out'); }
-      else { el.classList.remove('in'); el.classList.add('out'); }
+      if (pid === id) {
+        el.classList.add('in'); el.classList.remove('out');
+        // 当前屏先清掉落定类，等停稳后由 onLand 重新挂上——避免进场前常驻填充态
+        el.classList.remove('landed');
+      }
+      else {
+        el.classList.remove('in'); el.classList.add('out');
+        // 清掉上一轮到达时挂的落定动画，避免旧屏常驻 landSettle(both) 填充态
+        el.classList.remove('landed');
+        // silent=原生滚动/初始化自愈：旧屏本就在滑走，抑制离场消失动画避免闪；
+        // 主动翻页(silent=false)：保留消失动画，配合 pager 的 EXIT_MS 延迟先播后滚。
+        if (silent) el.classList.add('no-vanish');
+        else el.classList.remove('no-vanish');
+      }
     });
 
     // (b) 导航高亮 + aria-current
@@ -273,9 +285,20 @@
   // ------------------------------------------------------------
   // 9. 启动翻页控制器（单一状态源）
   // ------------------------------------------------------------
+  // 到达落定：滚动真正停稳后由 pager 回调，此刻视口已对准当前屏，用户看得到。
+  // 先移除 .landed 再强制回流后加回，保证每次翻页（含来回切同一屏）都能重播。
+  function onLand(id) {
+    var el = pageEls[id];
+    if (!el) return;
+    el.classList.remove('landed');
+    void el.offsetWidth;
+    el.classList.add('landed');
+  }
+
   var pager = window.AetherPager({
     ids: PAGES,
     onActivate: onActivate,
+    onLand: onLand,
     onSync: function () {}   // 静默自愈无需额外副作用，UI 已在 onActivate 派生
   });
 

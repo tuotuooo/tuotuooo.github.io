@@ -652,32 +652,68 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .section.in .about__stat:nth-child(2){animation-delay:.08s}
 .section.in .about__stat:nth-child(3){animation-delay:.16s}
 
-/* 退出动画（翻走时逐项错峰收起：缩小 + 上移 + 淡出）
-   不再是整体一起淡出——每个内容块按 --exit-i 依次折起，像机械件逐个归位。
-   动画时长/延迟与 pager 的滚动同步：旧屏滑出视口的过程中正好看到收尾。 */
+/* 到达落定：滚动真正停稳后，pager 给当前屏加 .landed，内容依次轻微回弹落定。
+   与下面的离场消失配对：旧屏先原地消失（看得见）→ 滚动 → 新屏落定（看得见）。 */
+.section.landed .section__head,
+.section.landed .news__item,
+.section.landed .card,
+.section.landed .module,
+.section.landed .timeline__panel,
+.section.landed .about__stat {
+  animation: landSettle .5s cubic-bezier(.2,.8,.2,1) both;
+}
+/* 错峰：标题先行、条目依次，让落定像流水次第归位 */
+.section.landed .section__head { animation-delay: 0s; }
+.section.landed .news__item:nth-child(2){animation-delay:.05s} .section.landed .news__item:nth-child(3){animation-delay:.10s}
+.section.landed .news__item:nth-child(4){animation-delay:.15s} .section.landed .news__item:nth-child(5){animation-delay:.20s}
+.section.landed .card:nth-child(2){animation-delay:.05s} .section.landed .card:nth-child(3){animation-delay:.10s}
+.section.landed .card:nth-child(4){animation-delay:.15s} .section.landed .card:nth-child(5){animation-delay:.20s} .section.landed .card:nth-child(6){animation-delay:.25s}
+.section.landed .module:nth-child(2){animation-delay:.05s} .section.landed .module:nth-child(3){animation-delay:.10s}
+.section.landed .module:nth-child(4){animation-delay:.15s}
+.section.landed .about__stat:nth-child(2){animation-delay:.05s} .section.landed .about__stat:nth-child(3){animation-delay:.10s}
+
+@keyframes landSettle {
+  from { opacity: .62; transform: translateY(-12px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 离场消失（延迟翻页）：go() 先给旧屏加 .out 播这段动画，播完(~.42s)才开始滚动。
+   此时旧屏还在视口内静止不动，用户能清楚看到内容依次消散——不再是滑走时白播一遍。
+   时长与 pager.js 的 EXIT_MS 保持一致。 */
 .section.out .section__head,
 .section.out .news__item,
 .section.out .card,
 .section.out .module,
 .section.out .timeline__panel,
 .section.out .about__stat {
-  opacity: 0;
-  animation: exitFold 1.05s cubic-bezier(.2,.8,.2,1) both;
-  animation-delay: calc(var(--exit-i, 0) * 75ms);
+  animation: exitVanish .4s cubic-bezier(.4,0,.6,1) both;
 }
-/* 错峰序号：与进场顺序一致，标题先行、条目依次 */
-.section.out .section__head { --exit-i: 0; }
-.section.out .news__item:nth-child(2){--exit-i:1} .section.out .news__item:nth-child(3){--exit-i:2}
-.section.out .news__item:nth-child(4){--exit-i:3} .section.out .news__item:nth-child(5){--exit-i:4}
-.section.out .card:nth-child(2){--exit-i:1} .section.out .card:nth-child(3){--exit-i:2}
-.section.out .card:nth-child(4){--exit-i:3} .section.out .card:nth-child(5){--exit-i:4} .section.out .card:nth-child(6){--exit-i:5}
-.section.out .module:nth-child(2){--exit-i:1} .section.out .module:nth-child(3){--exit-i:2} .section.out .module:nth-child(4){--exit-i:3}
-.section.out .about__stat:nth-child(2){--exit-i:1} .section.out .about__stat:nth-child(3){--exit-i:2}
+/* 错峰：与落定对称，条目先散、标题收尾；整体在 .4s+错峰内结束 */
+.section.out .section__head { animation-delay: .18s; }
+.section.out .news__item:nth-child(2){animation-delay:0s} .section.out .news__item:nth-child(3){animation-delay:.03s}
+.section.out .news__item:nth-child(4){animation-delay:.06s} .section.out .news__item:nth-child(5){animation-delay:.09s}
+.section.out .card:nth-child(2){animation-delay:0s} .section.out .card:nth-child(3){animation-delay:.03s}
+.section.out .card:nth-child(4){animation-delay:.06s} .section.out .card:nth-child(5){animation-delay:.09s} .section.out .card:nth-child(6){animation-delay:.12s}
+.section.out .module:nth-child(2){animation-delay:0s} .section.out .module:nth-child(3){animation-delay:.03s}
+.section.out .module:nth-child(4){animation-delay:.06s}
+.section.out .about__stat:nth-child(2){animation-delay:0s} .section.out .about__stat:nth-child(3){animation-delay:.03s}
 
-@keyframes exitFold {
+@keyframes exitVanish {
   from { opacity: 1; transform: none; }
-  to   { opacity: 0; transform: translateY(-56px) scale(.74); }
+  to   { opacity: 0; transform: translateY(-18px) scale(.96); }
 }
+/* 静默自愈（原生滚动/初始化）时不播消失动画：旧屏本就在滑走 */
+.section.out.no-vanish .section__head,
+.section.out.no-vanish .news__item,
+.section.out.no-vanish .card,
+.section.out.no-vanish .module,
+.section.out.no-vanish .timeline__panel,
+.section.out.no-vanish .about__stat,
+.hero.out.no-vanish .hero__eyebrow,
+.hero.out.no-vanish .hero__title,
+.hero.out.no-vanish .hero__desc,
+.hero.out.no-vanish .hero__actions,
+.section.out.no-vanish .profile__layout { animation: none !important; }
 
 @keyframes enterUp   { from { opacity:0; transform: translateY(48px) scale(.96); } to { opacity:1; transform: none; } }
 @keyframes enterClip { from { opacity:0; clip-path: inset(0 100% 0 0); } to { opacity:1; clip-path: inset(0 0 0 0); } }
@@ -698,19 +734,29 @@ body::after {
   opacity:.6; mix-blend-mode: overlay;
 }
 
-/* Hero 退出特效：内部四块依次错峰折起，与内容屏退场语言一致 */
+/* Hero 落定：回到首页停稳后，四块依次回弹收住（由 JS 停稳时加 .landed 触发） */
+.hero.landed .hero__eyebrow,
+.hero.landed .hero__title,
+.hero.landed .hero__desc,
+.hero.landed .hero__actions {
+  animation: landSettle .6s cubic-bezier(.2,.8,.2,1) both;
+}
+.hero.landed .hero__eyebrow { --land-i: 0; animation-delay: calc(var(--land-i) * 70ms); }
+.hero.landed .hero__title   { --land-i: 1; animation-delay: calc(var(--land-i) * 70ms); }
+.hero.landed .hero__desc    { --land-i: 2; animation-delay: calc(var(--land-i) * 70ms); }
+.hero.landed .hero__actions { --land-i: 3; animation-delay: calc(var(--land-i) * 70ms); }
+
+/* Hero 离场消失：与首页翻走时播，滚动前看得见 */
 .hero.out .hero__eyebrow,
 .hero.out .hero__title,
 .hero.out .hero__desc,
 .hero.out .hero__actions {
-  animation: exitFold 1.05s cubic-bezier(.2,.8,.2,1) both;
+  animation: exitVanish .4s cubic-bezier(.4,0,.6,1) both;
 }
-.hero.out .hero__eyebrow { --exit-i: 0; animation-delay: calc(var(--exit-i) * 75ms); }
-.hero.out .hero__title   { --exit-i: 1; animation-delay: calc(var(--exit-i) * 75ms); }
-.hero.out .hero__desc    { --exit-i: 2; animation-delay: calc(var(--exit-i) * 75ms); }
-.hero.out .hero__actions { --exit-i: 3; animation-delay: calc(var(--exit-i) * 75ms); }
-.hero.out .hero__bg     { opacity:0; transition: opacity 1.05s ease; }
-.hero.out .hero__scroll { opacity:0; transition: opacity .6s ease; }
+.hero.out .hero__eyebrow { animation-delay: 0s; }
+.hero.out .hero__title   { animation-delay: .03s; }
+.hero.out .hero__desc    { animation-delay: .06s; }
+.hero.out .hero__actions { animation-delay: .09s; }
 
 /* ---------- 12 栅格系统（全站布局统一到 12 列） ----------
    · 容器加 .g12；等分子元素加 .span-N（N=1..12）。
@@ -776,7 +822,7 @@ body::after {
    ③ 遮罩从中心就缓慢衰减（不再 62% 内全亮），点阵亮度从纸边向外连续递减，
       一路接到屏幕边缘消失，和水渍斑块、波浪共用同一衰减体系，过渡不再断层。 */
 .section--profile::before {
-  content: ''; position: absolute; inset: -60px -40px; z-index: -2;
+  content: ''; position: absolute; inset: 0; z-index: -2;
   pointer-events: none;
   background:
     /* 纸边柔光环：半径落在纸边外一圈，向内被纸盖住、向外淡出，接住边框外散光 */
@@ -802,7 +848,7 @@ body::after {
    向内被白纸覆盖、向外衰减 → 近纸面密、向外渐疏，和远场疏点阵叠出连续过渡。
    同 waveBleed 一起位移，边缘同样是不规则水痕；进场随纸面溶解恢复后静止。 */
 .profile__dots {
-  position: absolute; inset: -60px -40px; z-index: -2;
+  position: absolute; inset: 0; z-index: -2;
   pointer-events: none;
   background-image: radial-gradient(circle at 2.6px 2.6px, rgba(13,148,136,.62) 0 1.15px, transparent 1.55px);
   background-size: 10px 10px;
@@ -823,7 +869,7 @@ body.loaded .section--profile.in .profile__dots {
    真实水渍的咖啡环，再经 stainEdge 强位移揉出清晰可辨的不规则毛边。
    静止后是可见的水痕底纹，进场延后到面板展开后溶解聚拢，确保人眼能看见。 */
 .section--profile::after {
-  content: ''; position: absolute; inset: -60px -40px; z-index: -1;
+  content: ''; position: absolute; inset: 0; z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(ellipse 27% 21% at 17% 29%, transparent 40%, rgba(13,148,136,.30) 62%, rgba(13,148,136,.10) 76%, transparent 92%),
@@ -907,9 +953,10 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 /* 元素上浮后即静止，不再常驻蠕动；缓慢律动只留给不规则框层与底层水痕 */
 .profile__layout.show .acc { animation: pfFadeUp .6s cubic-bezier(.2,.8,.2,1) forwards; }
 
-/* 退场：翻走时整体反向收起（与主站其他屏一致） */
-/* 档案屏退场：整块面板向上折起淡出，与其他内容屏的 exitFold 语言一致 */
-.section.out .profile__layout { animation: exitFold 1.05s cubic-bezier(.2,.8,.2,1) both !important; }
+/* 档案屏落定：停稳后整块面板轻微回弹收住（由 JS 加 .landed 触发） */
+.section.landed .profile__layout { animation: landSettle .55s cubic-bezier(.2,.8,.2,1) both !important; }
+/* 档案屏离场消失：翻走时先原地淡出收起（看得见），播完再滚动 */
+.section.out .profile__layout { animation: exitVanish .4s cubic-bezier(.4,0,.6,1) both !important; }
 
 @keyframes pfFadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
