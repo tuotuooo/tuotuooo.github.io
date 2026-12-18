@@ -1025,13 +1025,12 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 /* 随纸面铺开后淡入，不做任何位移/缩放 */
 .profile__layout.show .op__edge { animation: edgeIn 1.1s ease-out 1.2s backwards; }
 @keyframes edgeIn { from { opacity: 0; } to { opacity: 1; } }
-/* 依次浮现：顶部条 → 左栏 → 四个内容块；每块标题先于文字 0.10s。
+/* 依次浮现：左栏 → 四个内容块；每块标题先于文字 0.10s。
    --d 定义在块上并向后代继承，供经历条目等子元素复用同一节奏。 */
 @keyframes dropFade {
   from { opacity: 0; transform: translateY(14px); }
   to   { opacity: 1; transform: none; }
 }
-.profile__layout.show .op__top  { animation: dropFade .8s ease-out 1.44s backwards; }
 .profile__layout.show .op__side { animation: dropFade .8s ease-out 1.60s backwards; }
 .op__block           { --d: 1.76s; }
 .op__block:nth-child(1) { --d: 1.76s; }
@@ -1040,60 +1039,64 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 .op__block:nth-child(4) { --d: 2.43s; }
 .profile__layout.show .op__block > .op__h       { animation: dropFade .77s ease-out var(--d) backwards; }
 .profile__layout.show .op__block > :not(.op__h) { animation: dropFade .77s ease-out calc(var(--d) + .16s) backwards; }
-.op__top {
-  display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid var(--op-line); padding-bottom: 9px; margin-bottom: 12px;
+/* 排版重构：删掉属性条后，190px 侧栏下半部全是空白、右侧内容却被挤窄。
+   改为「顶部身份带 + 全宽内容」——身份横排成一条带、下沿青绿细线分界，
+   内容区放开到面板全宽。用 flex 单列覆盖 g12--aside-sm 的 12 栏，
+   span-N 在 flex 下自动失效，无需改 HTML 结构。 */
+.op__grid {
+  --g12-gap: 18px;
+  display: flex; flex-direction: column; gap: 20px; align-items: stretch;
 }
-.op__code { font-family: var(--font-en); font-size: 11px; letter-spacing: 1.5px; color: var(--op-dim); }
-.op__rank { font-size: 12px; color: var(--op-accent-deep); letter-spacing: 1px; white-space: nowrap; }
-.op__rank em {
-  font-family: var(--font-en); font-style: normal; font-size: 11px;
-  color: var(--op-bg); background: var(--op-accent-deep); margin-left: 8px;
-  padding: 1px 7px; border-radius: 2px;
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-}
-.op__grid { --g12-gap: 18px; align-items: start; } /* g12--aside-sm：首列 190px + span-11 */
-
-/* 左：角色识别卡 */
+/* 顶部身份带：头像 + 姓名/角色在左，在职状态徽标在右 */
 .op__side {
-  background: var(--op-panel); border: 1px solid var(--op-line); border-radius: 3px;
-  padding: 12px 12px 14px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  column-gap: 16px; row-gap: 3px; align-items: center;
+  background: transparent; border: 0; border-bottom: 1px solid var(--op-line);
+  border-radius: 0; padding: 0 0 16px;
 }
 .op__avatar {
-  height: 92px; border: 1px solid var(--op-line); background: rgba(13,148,136,.05);
+  grid-column: 1; grid-row: 1 / 3;
+  width: 64px; height: 64px;
+  border: 1px solid var(--op-line); background: rgba(13,148,136,.05);
   display: flex; align-items: center; justify-content: center;
-  font-size: 40px; color: var(--op-accent-deep); border-radius: 2px;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  font-size: 30px; color: var(--op-accent-deep); border-radius: 2px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 }
-.op__name { font-family: var(--font-en); font-size: 17px; font-weight: 700; letter-spacing: 1px; margin-top: 10px; }
-.op__role { font-size: 11px; color: var(--op-dim); line-height: 1.6; margin-top: 4px; }
-.op__status { font-size: 10.5px; color: var(--op-accent-deep); letter-spacing: 1px; margin-top: 6px; }
-.op__stats-title {
-  font-size: 10.5px; color: var(--op-dim); letter-spacing: 1.5px;
-  margin: 12px 0 6px; padding-top: 9px; border-top: 1px solid var(--op-line);
+.op__name { grid-column: 2; grid-row: 1; font-family: var(--font-en); font-size: 19px; font-weight: 700; letter-spacing: 1px; margin: 0; }
+.op__role { grid-column: 2; grid-row: 2; font-size: 11px; color: var(--op-dim); line-height: 1.5; margin: 0; }
+.op__status {
+  grid-column: 3; grid-row: 1 / 3; justify-self: end; margin: 0; white-space: nowrap;
+  font-size: 10.5px; color: var(--op-accent-deep); letter-spacing: 1px;
+  border: 1px solid rgba(13,148,136,.35); background: rgba(13,148,136,.07);
+  padding: 5px 10px; border-radius: 2px;
 }
-.op__stat { display: flex; align-items: center; gap: 7px; font-size: 11px; margin-bottom: 5px; }
-.op__stat span { width: 30px; color: var(--op-dim); flex: none; }
-.op__bar { flex: 1; height: 5px; background: var(--op-line); border-radius: 1px; overflow: hidden; }
-.op__bar i { display: block; height: 100%; background: var(--op-accent); }
-.op__stat b { width: 18px; text-align: right; color: var(--op-accent-deep); font-family: var(--font-en); }
 
-/* 右：四块内容 */
+/* 全宽内容：四块之间拉开节奏，标题带序号感、内容更透气 */
 .op__main { min-width: 0; }
-.op__block { margin-bottom: 12px; }
+.op__block { margin-bottom: 22px; }
 .op__block:last-child { margin-bottom: 0; }
 .op__h {
-  font-size: 11px; font-weight: 700; color: var(--op-accent-deep); letter-spacing: 1.5px;
-  margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--op-line);
+  font-size: 11.5px; font-weight: 700; color: var(--op-accent-deep); letter-spacing: 2px;
+  margin: 0 0 10px; padding: 0 0 6px 12px; border-bottom: 1px solid var(--op-line);
+  position: relative;
   display: flex; align-items: baseline; gap: 9px;
+}
+.op__h::before {  /* 标题左侧青绿竖标，替代纯文字标题，建立阅读锚点 */
+  content: ''; position: absolute; left: 0; top: 1px;
+  width: 3px; height: 12px; background: var(--op-accent); border-radius: 1px;
 }
 .op__h i { font-style: normal; font-size: 10px; font-weight: 400; color: var(--op-dim); letter-spacing: 0; }
 .op__tags span {
-  display: inline-block; font-size: 10.5px; padding: 3px 8px; margin: 0 5px 5px 0;
+  display: inline-block; font-size: 11px; padding: 5px 11px; margin: 0 7px 7px 0;
   background: var(--op-panel); border: 1px solid var(--op-line); border-radius: 2px; color: var(--op-text);
 }
-.op__certs { --g12-gap: 5px 10px; } /* g12 + span-4 */
-.op__cert { font-size: 11px; line-height: 1.5; }
+/* 全宽一行五张（覆盖 g12 的 span-4；窄屏再回退） */
+.op__certs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 10px; }
+.op__cert {
+  grid-column: auto; font-size: 11px; line-height: 1.5; padding: 7px 10px;
+  background: var(--op-panel); border: 1px solid var(--op-line); border-radius: 2px;
+}
 .op__cert b { color: var(--op-text); margin-right: 6px; }
 .op__cert i { font-style: normal; color: var(--op-dim); }
 .op__adv { display: block; }
@@ -1157,11 +1160,13 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 
 /* 窄屏回退：单列 */
 @media (max-width: 860px) {
-  .op__grid { grid-template-columns: 1fr; gap: 18px; }
-  .op__grid > .op__side, .op__grid > .op__main { grid-column: auto; }
-  .op__certs { --g12-gap: 5px 10px; }
-  .op__certs > .op__cert { grid-column: span 6; } /* 3列 → 2列 */
-  .op__exp > .acc { grid-column: span 12; }      /* 2列 → 1列 */
+  .op__grid { gap: 18px; }
+  /* 身份带窄屏回退：头像 + 姓名/角色一行，状态徽标另起一行 */
+  .op__side { grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+  .op__avatar { width: 56px; height: 56px; font-size: 26px; grid-row: 1 / 3; }
+  .op__status { grid-column: 2; grid-row: 3; justify-self: start; }
+  .op__certs { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 5列 → 2列 */
+  .op__exp > .acc { grid-column: span 12; }                       /* 2列 → 1列 */
 }
 
 /* ============================================================
@@ -1204,7 +1209,7 @@ html.no-snap { scroll-snap-type: none; }
     transform: scale(1) !important; opacity: 1 !important; transition: none !important;
   }
   /* 档案水滴进场：降级下纸面与内容直接完整显示，水滴不出现 */
-  .op__paper i, .op__top, .op__side,
+  .op__paper i, .op__side,
   .op__block > .op__h, .op__block > :not(.op__h) {
     animation: none !important; clip-path: none !important;
     opacity: 1 !important; transform: none !important;
@@ -1215,7 +1220,7 @@ html.no-snap { scroll-snap-type: none; }
   .section--profile::before, .section--profile.in::before, body.loaded .section--profile.in::before,
   .section--profile::after, .section--profile.in::after, body.loaded .section--profile.in::after,
   .profile__dots, body.loaded .section--profile.in .profile__dots { animation: none !important; filter: none !important; transform: none !important; }
-  .op__side, .op__block, .op__stat, .op__cert, .op__adv-item, .op__exp .acc {
+  .op__side, .op__block, .op__cert, .op__adv-item, .op__exp .acc {
     transform: none !important; transition: none !important;
     animation: none !important;
   }
