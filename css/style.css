@@ -1228,3 +1228,62 @@ html.no-snap { scroll-snap-type: none; }
   .profile__layout { visibility: hidden; }
   .profile__layout.show { visibility: visible; }
 }
+
+/* ============================================================
+   移动端适配覆盖层（只加覆盖，不改桌面 / 档案主题）
+   ------------------------------------------------------------
+   实测 390 / 360 / 768 三档后收敛：
+   · 标题 en+cn 并排在窄屏把中文挤成竖排 → 允许换行、中文整词不拆
+   · 左右内边距 28px 在小屏偏宽 → 20 / 16px 两级收窄
+   · hero 字距偏松让 eyebrow 断成两行 → 收紧字距、标题缩到不溢出
+   · 卡片 / 时间线 / 公告内边距偏大 → 窄屏压缩，把宽度让给正文
+   · 触屏隐藏自定义光标（JS 已不启动，CSS 兜底防误判）
+   ============================================================ */
+@media (max-width: 860px) {
+  :root { --pad-x: 20px; --gutter: 16px; }
+  .section { padding: 68px var(--pad-x); }
+  .nav__inner { padding: 0 var(--pad-x); }
+  .sticky-title__inner { padding: 18px var(--pad-x) 14px; }
+  .footer__inner { padding: 32px var(--pad-x); }
+  .section__tag { left: var(--pad-x); }
+
+  /* 标题：英文与中文分行，中文整词不拆字 */
+  .section__title { flex-wrap: wrap; gap: 6px 12px; }
+  .section__title .en { font-size: clamp(22px, 6.4vw, 30px); letter-spacing: 2px; }
+  .section__title .en::after { width: 22px; margin-left: 8px; }
+  .section__title .cn { font-size: 13px; letter-spacing: 3px; white-space: nowrap; }
+
+  /* Hero：收紧字距，标题不溢出 */
+  .hero__eyebrow { font-size: 11px; letter-spacing: 2px; }
+  .hero__title-en { font-size: clamp(28px, 8vw, 44px); letter-spacing: 2px; }
+  .hero__title-cn { font-size: clamp(16px, 4.6vw, 22px); letter-spacing: 8px; }
+  .hero__desc { font-size: 14px; }
+
+  /* 内容块压缩内边距 */
+  .news__item { gap: 14px; padding: 18px 4px; }
+  .news__date { min-width: 74px; }
+  .module { padding: 26px 22px 24px; }
+  .module__title { font-size: 21px; }
+  .timeline__panel { padding: 24px 20px; }
+  .timeline__year { font-size: 19px; letter-spacing: 1px; }
+  .card__art { height: 190px; }
+}
+
+@media (max-width: 420px) {
+  :root { --pad-x: 16px; --gutter: 12px; }
+  .section { padding: 56px var(--pad-x); }
+  .section__head { margin-bottom: 30px; }
+  .hero { padding: 100px 16px 70px; }
+  .hero__title-en { letter-spacing: 1px; }
+  .hero__title-cn { letter-spacing: 6px; }
+  .btn { padding: 12px 22px; }
+  .op__certs { gap: 6px 8px; }
+  .about__stat { padding: 20px 8px; }
+  .about__stat b { font-size: 28px; }
+}
+
+/* 触屏兜底：真机 (hover:none)/(pointer:coarse) 下 JS 本就不启动光标，
+   这里再藏一层，避免测试环境或混合设备误判导致圆圈停在屏幕中央。 */
+@media (hover: none), (pointer: coarse) {
+  .cursor { display: none !important; }
+}
