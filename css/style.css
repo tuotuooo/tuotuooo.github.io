@@ -1241,11 +1241,12 @@ html.no-snap { scroll-snap-type: none; }
    ============================================================ */
 @media (max-width: 860px) {
   :root { --pad-x: 20px; --gutter: 16px; }
-  .section { padding: 68px var(--pad-x); }
+  /* 顶部留出固定导航(69px) + 呼吸区，避免标题/编号被压在导航下面 */
+  .section { padding: 104px var(--pad-x) 68px; }
+  .section__tag { top: 78px; left: var(--pad-x); }
   .nav__inner { padding: 0 var(--pad-x); }
   .sticky-title__inner { padding: 18px var(--pad-x) 14px; }
   .footer__inner { padding: 32px var(--pad-x); }
-  .section__tag { left: var(--pad-x); }
 
   /* 标题：英文与中文分行，中文整词不拆字 */
   .section__title { flex-wrap: wrap; gap: 6px 12px; }
@@ -1259,19 +1260,39 @@ html.no-snap { scroll-snap-type: none; }
   .hero__title-cn { font-size: clamp(16px, 4.6vw, 22px); letter-spacing: 8px; }
   .hero__desc { font-size: 14px; }
 
+  /* 触摸目标 >=44px */
+  .nav__brand { min-height: 44px; }
+  .nav__toggle { padding: 14px 12px; }        /* 24x16 → 48x44 */
+  .section__more { padding: 12px 0; }         /* 20 → 44 */
+  .timeline__year { min-height: 44px; }
+  .news__title { padding: 10px 0; }
+
+  /* 公告：body 改块级，标题拿满剩余宽度，不再被标签挤成两行 */
+  .news__item { gap: 12px; padding: 16px 4px; align-items: flex-start; }
+  .news__date { min-width: 62px; }
+  .news__date .y { font-size: 18px; }
+  .news__date .md { font-size: 11px; }
+  .news__body { display: block; flex: 1; min-width: 0; gap: 0; }
+  .news__tag { margin-bottom: 6px; }
+  .news__title { display: block; font-size: 15px; line-height: 1.6; }
+
   /* 内容块压缩内边距 */
-  .news__item { gap: 14px; padding: 18px 4px; }
-  .news__date { min-width: 74px; }
   .module { padding: 26px 22px 24px; }
   .module__title { font-size: 21px; }
   .timeline__panel { padding: 24px 20px; }
   .timeline__year { font-size: 19px; letter-spacing: 1px; }
   .card__art { height: 190px; }
+
+  /* 过小字号提到可读下限，层级仍比正文小 */
+  .nav__name-sub, .hero__scroll, .news__tag, .card__back-tag,
+  .op__h i, .acc__caret, .badge { font-size: 11px; }
+  .op__status { font-size: 11.5px; }
 }
 
 @media (max-width: 420px) {
   :root { --pad-x: 16px; --gutter: 12px; }
-  .section { padding: 56px var(--pad-x); }
+  .section { padding: 96px var(--pad-x) 56px; }
+  .section__tag { top: 74px; }
   .section__head { margin-bottom: 30px; }
   .hero { padding: 100px 16px 70px; }
   .hero__title-en { letter-spacing: 1px; }
@@ -1286,4 +1307,12 @@ html.no-snap { scroll-snap-type: none; }
    这里再藏一层，避免测试环境或混合设备误判导致圆圈停在屏幕中央。 */
 @media (hover: none), (pointer: coarse) {
   .cursor { display: none !important; }
+}
+
+/* 非整页模式（窄屏 / 触屏）关闭 CSS 吸附：
+   这些屏是自然滚动，长内容屏（干员 2045px、档案 1715px）若带 proximity 吸附，
+   每次滑动末尾会被拉回 section 起点，长列表读不下去。桌面整页模式由 JS 加
+   .no-snap 精确接管，不在此列。 */
+@media (max-width: 1023px), (pointer: coarse) {
+  html { scroll-snap-type: none; }
 }

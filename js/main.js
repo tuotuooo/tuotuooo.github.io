@@ -398,6 +398,11 @@
   // ------------------------------------------------------------
   (function profileReveal() {
     var canHover = mq('(hover: hover) and (pointer: fine)').matches;
+    // 触屏没有悬停：把「悬停 1s 展开详情」改成与实际交互一致的提示
+    if (!canHover) {
+      var hint = document.querySelector('#profile .op__h i');
+      if (hint) hint.textContent = '点击展开详情';
+    }
     document.querySelectorAll('#profile .acc').forEach(function (acc) {
       // 自动生成一行摘要
       if (!acc.querySelector('.acc__sum')) {
