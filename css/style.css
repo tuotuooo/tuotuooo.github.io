@@ -672,9 +672,12 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .section.landed .module:nth-child(4){animation-delay:.15s}
 .section.landed .about__stat:nth-child(2){animation-delay:.05s} .section.landed .about__stat:nth-child(3){animation-delay:.10s}
 
+/* 到位落定只做极轻的收住，不再有位移与缩放：
+   初始化会被当成一次「翻页到达」而挂 .landed，原先 -12px 上移 + 缩 98.5%
+   会让已稳定显示的内容在加载完后再抽一下（除档案屏外各页都可见）。 */
 @keyframes landSettle {
-  from { opacity: .62; transform: translateY(-12px) scale(.985); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: .92; }
+  to   { opacity: 1; }
 }
 
 @keyframes enterUp   { from { opacity:0; transform: translateY(48px) scale(.96); } to { opacity:1; transform: none; } }
@@ -1315,4 +1318,69 @@ html.no-snap { scroll-snap-type: none; }
    .no-snap 精确接管，不在此列。 */
 @media (max-width: 1023px), (pointer: coarse) {
   html { scroll-snap-type: none; }
+}
+
+/* ============================================================
+   iPhone / iOS Safari 适配层
+   ------------------------------------------------------------
+   口径：375/390/393/430pt 逻辑视口、DPR 2–3 只影响清晰度；
+   顶部 47–59pt 灵动岛/状态栏、底部 34pt Home 条必须避让；
+   Safari 工具栏让可视高度小于 100vh，用 dvh 取动态视口。
+   桌面整屏一页的「纸」隐喻在手机上不成立：纸面出血铺满视口宽度，
+   两侧 24pt 点阵竖带随之消失，洇岸只在纸面上下露出。
+   ============================================================ */
+@supports (height: 100dvh) {
+  .hero, .section { min-height: 100dvh; }
+  .hud { height: calc(100dvh - 32px); }
+}
+
+@media (max-width: 1023px) {
+  /* 固定导航下移到状态栏/灵动岛之下，内容顶部与底部同步避让 */
+  .nav { top: env(safe-area-inset-top, 0px); }
+  .section {
+    padding-top: calc(104px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(var(--pad-x) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--pad-x) + env(safe-area-inset-right, 0px));
+  }
+  .section__tag { top: calc(78px + env(safe-area-inset-top, 0px)); }
+  .footer__inner { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+
+  /* 纸面出血：负 margin 突破 section 左右 padding，wrap 内缩归零，
+     .op 的文字内边距仍在，白纸铺满视口而正文不贴边。 */
+  .profile__wrap {
+    width: calc(100% + 2 * var(--pad-x));
+    margin-left: calc(-1 * var(--pad-x));
+    margin-right: calc(-1 * var(--pad-x));
+    padding: 0;
+  }
+  .op { padding-left: var(--pad-x); padding-right: var(--pad-x); }
+  /* 纸边细线贴到屏幕边会读成「浏览器框」：只去线，保留上下柔光洇岸 */
+  .op__edge { border-color: transparent; }
+
+  /* 证书是清单不是宫格：单列让标题不折行，也不再 2+2+1 留孤块 */
+  .op__certs { grid-template-columns: minmax(0, 1fr); }
+  /* 经历：标题组与日期固定两行，日期不再被 flex-wrap 挤到随机位置 */
+  .op__exp .item-head { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .op__exp .item-head .d { font-size: 11px; letter-spacing: .5px; }
+}
+
+@media (max-width: 420px) {
+  .section {
+    padding-top: calc(96px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+  .section__tag { top: calc(74px + env(safe-area-inset-top, 0px)); }
+}
+
+/* 折叠菜单不能再靠「移出屏幕」隐藏：viewport-fit=cover 后状态栏区也渲染，
+   菜单尾项会露在灵动岛区（截图里那条「关于」）。改为真正的显隐 + 短距淡入，
+   展开时落在已下移的导航下方。 */
+@media (max-width: 640px) {
+  .nav__menu {
+    top: calc(68px + env(safe-area-inset-top, 0px));
+    opacity: 0; visibility: hidden; transform: translateY(-10px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s;
+  }
+  .nav__menu.is-open { opacity: 1; visibility: visible; transform: none; }
 }
