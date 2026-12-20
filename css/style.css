@@ -855,9 +855,13 @@ body.loaded .section--profile.in::after  { animation: dissolveStain  3.4s cubic-
 /* 视图容器：时间线视图已移除，仅档案分栏单视图；进场仍由 .show 驱动 */
 .profile__layout {
   opacity: 0; visibility: hidden; pointer-events: none;
+  /* 无退场动画：transition 只挂在 .show 态。进场加 .show 时过渡生效，
+     离场移除 .show 后目标态没有 transition，纸面瞬间隐藏、不播淡出。 */
+}
+.profile__layout.show {
+  opacity: 1; visibility: visible; pointer-events: auto;
   transition: opacity .3s ease, visibility .3s;
 }
-.profile__layout.show { opacity: 1; visibility: visible; pointer-events: auto; }
 
 /* 条目：要点常驻、整屏可读；悬停满 1s 用反差色面板整块替换、展示隐藏详情 */
 .acc {
@@ -1321,44 +1325,63 @@ html.no-snap { scroll-snap-type: none; }
 }
 
 /* ============================================================
-   iPhone / iOS Safari 适配层
+   iPhone / iOS Safari 适配层（2026 真机口径校准）
    ------------------------------------------------------------
-   口径：375/390/393/430pt 逻辑视口、DPR 2–3 只影响清晰度；
-   顶部 47–59pt 灵动岛/状态栏、底部 34pt Home 条必须避让；
-   Safari 工具栏让可视高度小于 100vh，用 dvh 取动态视口。
-   桌面整屏一页的「纸」隐喻在手机上不成立：纸面出血铺满视口宽度，
-   两侧 24pt 点阵竖带随之消失，洇岸只在纸面上下露出。
+   · 可滚动长页的首屏用 100svh（100vh 顺序回退），不用 dvh：
+     dvh 随地址栏伸缩实时变化，可滚动页面会在滚动中整体跳动约 40px；
+     100dvh 只留给不滚动的应用外壳，铺满全屏的装饰背景才用 100lvh。
+     iOS 26 Safari 标签页设 Top + viewport-fit=cover 时 100vh/100lvh
+     数值也不正确，100svh 正常（WebKit 315945）。
+   · iOS 26 Safari 竖屏即便写了 viewport-fit=cover 也不提供上下安全区
+     （WebKit 306465，为兼容只处理左右 insets 的老站），env() 恒为 0。
+     所以安全区只能当「下限」：基础间距必须独立成立，env 有值时再抬高。
+   · 桌面整屏一页的「纸」隐喻在手机上不成立：纸面出血铺满视口宽度，
+     两侧 24pt 点阵竖带随之消失，洇岸只在纸面上下露出。
    ============================================================ */
-@supports (height: 100dvh) {
-  .hero, .section { min-height: 100dvh; }
-  .hud { height: calc(100dvh - 32px); }
+
+/* 顺序回退，不依赖 @supports：旧引擎吃 100vh，现代引擎吃 100svh */
+.hero, .section { min-height: 100vh; min-height: 100svh; }
+.hud { height: calc(100vh - 32px); height: calc(100svh - 32px); }
+
+/* 安全区统一口径：max(0, env) 让 iOS 26 的 0 值不产生空值/负值 */
+:root {
+  --safe-top: max(0px, env(safe-area-inset-top, 0px));
+  --safe-bottom: max(0px, env(safe-area-inset-bottom, 0px));
+  --safe-left: max(0px, env(safe-area-inset-left, 0px));
+  --safe-right: max(0px, env(safe-area-inset-right, 0px));
 }
 
 @media (max-width: 1023px) {
-  /* 固定导航下移到状态栏/灵动岛之下，内容顶部与底部同步避让 */
-  .nav { top: env(safe-area-inset-top, 0px); }
+  /* 固定导航下移到状态栏/灵动岛之下（iOS 26 下 env=0，起点即布局视口顶） */
+  .nav { top: var(--safe-top); }
   .section {
-    padding-top: calc(104px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-    padding-left: calc(var(--pad-x) + env(safe-area-inset-left, 0px));
-    padding-right: calc(var(--pad-x) + env(safe-area-inset-right, 0px));
+    /* 下限式：导航高 69 + 呼吸 12 + 安全区；基础 104px 自身即可成立 */
+    padding-top: max(104px, calc(81px + var(--safe-top)));
+    padding-bottom: max(68px, calc(34px + var(--safe-bottom)));
+    padding-left: max(var(--pad-x), var(--safe-left));
+    padding-right: max(var(--pad-x), var(--safe-right));
   }
-  .section__tag { top: calc(78px + env(safe-area-inset-top, 0px)); }
-  .footer__inner { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .section__tag { top: max(78px, calc(73px + var(--safe-top))); }
+  .footer__inner { padding-bottom: max(32px, calc(16px + var(--safe-bottom))); }
 
   /* 纸面出血：负 margin 突破 section 左右 padding，wrap 内缩归零，
-     .op 的文字内边距仍在，白纸铺满视口而正文不贴边。 */
+     .op 的文字内边距仍在，白纸铺满视口而正文不贴边。
+     负 margin 与实际左右 padding 同步取 max，横屏刘海侧也不会露白边。 */
   .profile__wrap {
-    width: calc(100% + 2 * var(--pad-x));
-    margin-left: calc(-1 * var(--pad-x));
-    margin-right: calc(-1 * var(--pad-x));
+    width: calc(100% + max(var(--pad-x), var(--safe-left)) + max(var(--pad-x), var(--safe-right)));
+    margin-left: calc(-1 * max(var(--pad-x), var(--safe-left)));
+    margin-right: calc(-1 * max(var(--pad-x), var(--safe-right)));
     padding: 0;
   }
-  .op { padding-left: var(--pad-x); padding-right: var(--pad-x); }
+  .op {
+    padding-left: max(var(--pad-x), var(--safe-left));
+    padding-right: max(var(--pad-x), var(--safe-right));
+  }
   /* 纸边细线贴到屏幕边会读成「浏览器框」：只去线，保留上下柔光洇岸 */
   .op__edge { border-color: transparent; }
 
-  /* 证书是清单不是宫格：单列让标题不折行，也不再 2+2+1 留孤块 */
+  /* 证书是清单不是宫格：单列让标题不折行，也不再 2+2+1 留孤块。
+     中等宽度由下方容器查询接管为两列。 */
   .op__certs { grid-template-columns: minmax(0, 1fr); }
   /* 经历：标题组与日期固定两行，日期不再被 flex-wrap 挤到随机位置 */
   .op__exp .item-head { flex-direction: column; align-items: flex-start; gap: 5px; }
@@ -1367,20 +1390,203 @@ html.no-snap { scroll-snap-type: none; }
 
 @media (max-width: 420px) {
   .section {
-    padding-top: calc(96px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding-top: max(96px, calc(81px + var(--safe-top)));
+    padding-bottom: max(56px, calc(34px + var(--safe-bottom)));
   }
-  .section__tag { top: calc(74px + env(safe-area-inset-top, 0px)); }
+  .section__tag { top: max(74px, calc(73px + var(--safe-top))); }
 }
 
 /* 折叠菜单不能再靠「移出屏幕」隐藏：viewport-fit=cover 后状态栏区也渲染，
    菜单尾项会露在灵动岛区（截图里那条「关于」）。改为真正的显隐 + 短距淡入，
-   展开时落在已下移的导航下方。 */
+   展开时落在已下移的导航下方；此处必须相加而非取下限（68px 是导航高度）。 */
 @media (max-width: 640px) {
   .nav__menu {
-    top: calc(68px + env(safe-area-inset-top, 0px));
+    top: calc(68px + var(--safe-top));
     opacity: 0; visibility: hidden; transform: translateY(-10px);
     transition: opacity .25s ease, transform .25s ease, visibility .25s;
   }
   .nav__menu.is-open { opacity: 1; visibility: visible; transform: none; }
+}
+
+/* ============================================================
+   2026 组件级响应式 / 能力型降级（渐进增强）
+   ------------------------------------------------------------
+   · @media 管页面骨架与设备能力，@container 管组件自身宽度，
+     auto-fit / clamp() 让列数与字号自己决定，减少硬编码设备断点。
+   · 容器查询 2025-08 已 Baseline Widely available（Chrome 105 /
+     Safari 16 / Firefox 110），仍用 @supports 兜底旧引擎。
+   ============================================================ */
+
+/* 触屏没有 hover：点按后残留的 :hover 会让按钮一直浮起、发光。
+   把纯装饰性的位移与光晕限定在真 hover 设备，触屏只留边框色反馈。 */
+@media (hover: none), (pointer: coarse) {
+  .btn--primary:hover, .btn--ghost:hover { transform: none; box-shadow: none; }
+  .btn--primary:hover::after { left: -120%; }
+  .op__exp .acc:hover { background: transparent; }
+}
+
+/* 全宽 fixed 装饰层（背景网格 / 光晕 / 导航 / 吸顶标题）由 inset:0 撑满，
+   DPR 缩放的亚像素舍入会让它们比 clientWidth 宽 1px，留下可横向拖动的缝隙。
+   clip 不创建滚动容器，不影响 position:sticky 与桌面整页滚动；
+   桌面不加载此规则，避免 100vw 与滚动条宽度的经典冲突。 */
+@media (max-width: 1023px) {
+  html { overflow-x: clip; }
+}
+
+@supports (container-type: inline-size) {
+  /* .op__block 是 .op__main 内的块级元素，宽度由父决定，加 inline-size
+     containment 不会塌陷；容器查询只作用于后代 .op__certs。 */
+  .op__block { container-type: inline-size; }
+
+  /* 中等宽度容器两列：390 手机纸面约 358pt 仍单列，768 平板约 728pt
+     自动两列，5 张证书不再留孤块，也无需为平板再写一条视口断点。 */
+  @media (max-width: 1023px) {
+    @container (min-width: 560px) {
+      .op__certs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .op__cert { font-size: clamp(11px, 1.9cqi, 12.5px); }
+    }
+  }
+}
+
+/* ============================================================
+   窄视口纵向重排层（≤640px，手机竖屏专用）
+   ------------------------------------------------------------
+   不是把桌面「一屏一页」缩小塞进手机，而是为窄视口单独排一套
+   纵向流：除首屏封面外，各屏回到内容自然高度，屏与屏连续成卷；
+   多列/挤压处重排为单列或规整网格；桌面隐喻的装饰收敛为背景节奏，
+   但特效本体（雷达、点阵、洇岸、扫描光、卡片揭示）一律保留。
+   桌面布局、档案青绿主题与前几层已验证的触摸目标/字号/安全区不动。
+   ============================================================ */
+@media (max-width: 640px) {
+  /* 1) 内容自然高度，屏与屏连续成卷；首屏封面仍满屏 */
+  .section { min-height: 0; border-top: 1px solid var(--line); }
+  .hero { min-height: 100svh; }
+  /* 标题带纵向堆叠：编号 → 英文/中文标题 → 更多链接 */
+  .section__head {
+    flex-direction: column; align-items: flex-start; gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  /* 2) Hero 装饰退为背景节奏：降强度、缩尺度，文字仍是主角 */
+  .hero__bg { opacity: .55; }
+  .geo--ring { transform: scale(.72); }
+  .geo--diamond { transform: rotate(45deg) scale(.72); }
+  .geo--radar { transform: translate(-50%, -50%) scale(.7); opacity: .34; }
+
+  /* 3) 公告：日期由固定左列改为顶部 meta 行，标题独占整行 */
+  .news__item { flex-direction: column; align-items: stretch; gap: 8px; }
+  .news__date { flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; }
+  .news__date .y { font-size: 16px; }
+  .news__body { display: block; width: 100%; }
+
+  /* 4) 干员卡：画区压低，单列信息更紧凑；揭示特效与扫描光保留 */
+  .card__art { height: 148px; }
+
+  /* 5) 模块：中英标题强制分行，长英文不再把中文挤到掉字 */
+  .module__cn { display: block; margin-top: 6px; }
+
+  /* 6) 时间线年份：4+2 参差改为 3×2 规整网格，仍是 ≥44px 触摸目标 */
+  .timeline__track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .timeline__year { width: 100%; text-align: center; }
+
+  /* 7) 关于统计：三列挤改为纵向单列，数字与标签同排 */
+  .about__panel { grid-template-columns: minmax(0, 1fr); }
+  .about__panel > .about__stat { grid-column: auto; }
+  .about__stat {
+    display: flex; align-items: baseline; justify-content: flex-start;
+    gap: 16px; padding: 16px 20px; text-align: left;
+  }
+  .about__stat b { font-size: 30px; }
+}
+
+/* ============================================================
+   触屏换页：正文常驻可见 + 进入视口即到位
+   ------------------------------------------------------------
+   桌面整页模式靠滚动停止后补 .in 才播进场动画；手机是自然滚动流，
+   手指滑到哪屏就该立刻看到内容，不能等 scroll 停 140ms 再切 .in
+   （否则滑动过程中划到的屏一片空白、长屏中部还会被相邻短屏抢状态）。
+   这里让正文在触屏/窄屏默认可见，并取消依赖 .in/.landed 的动画。
+   档案屏纸面水滴/涟漪/洇岸由 .show 独立驱动，不受影响。
+   ============================================================ */
+@media (max-width: 1023px), (pointer: coarse) {
+  .section__head, .news__item, .card, .module, .timeline__panel, .about__stat {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .section.in .section__head, .section.in .news__item, .section.in .card,
+  .section.in .module, .section.in .timeline__panel, .section.in .about__stat,
+  .section.landed .section__head, .section.landed .news__item, .section.landed .card,
+  .section.landed .module, .section.landed .timeline__panel, .section.landed .about__stat {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   HUD 机械角标穿模修正（窄视口 / 触屏）
+   ------------------------------------------------------------
+   桌面 section 恰好一屏高，角标高度 100svh-32px 正好贴屏幕底角。
+   手机 section 是自然高度长卷（干员 1850px / 档案 1671px），
+   固定的一屏高会让角标飘在内容中部甚至穿出 section 之外
+   （实测 operators 角标底距 section 底 1022px、timeline 超出 165px）。
+   改为相对 section 实际高度，角标贴"这一页"的真实底角，不再穿模。
+   桌面整页模式不加载此规则，角标位置不变。
+   ============================================================ */
+@media (max-width: 640px), (pointer: coarse) {
+  .hud { height: calc(100% - 32px); }
+}
+
+/* ============================================================
+   小屏档案水滴出场（独立口径，不动桌面）
+   ------------------------------------------------------------
+   桌面档案恰好一屏，落点 38% + 90px 落差正好；手机档案是 ~1700px
+   长卷：38% 落点掉到首屏之外，240px 涟漪放大 2.1 倍又宽过屏幕，
+   内容还要等 2.4s 才浮出来。这里把落点钉在身份带下沿（首屏可见），
+   缩小水滴/涟漪，压缩洇开与内容时序，保留「水滴→涟漪→纸面洇开」原顺序。
+   ============================================================ */
+@media (max-width: 640px), (pointer: coarse) {
+  .op {
+    /* 第一行是旧引擎回退；第二行让落点随小屏视口高度缩放但不越界 */
+    --op-drop-y: 128px;
+    --op-drop-y: clamp(104px, 17svh, 150px);
+  }
+  .op__drop, .op__ripple { top: var(--op-drop-y); }
+
+  .op__drop {
+    width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  }
+  .profile__layout.show .op__drop {
+    animation: dropFallSmall .56s cubic-bezier(.3,.1,.5,1) backwards;
+  }
+  @keyframes dropFallSmall {
+    0%   { opacity: 0; transform: translateY(-54px) scale(.5); }
+    22%  { opacity: 1; }
+    62%  { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(0) scale(2.4); }
+  }
+
+  .op__ripple i {
+    width: 132px; height: 132px; margin: -66px 0 0 -66px;
+  }
+  .profile__layout.show .op__ripple i:nth-child(1) { animation: rippleOut .95s cubic-bezier(.2,.7,.3,1) .22s backwards; }
+  .profile__layout.show .op__ripple i:nth-child(2) { animation: rippleOut .95s cubic-bezier(.2,.7,.3,1) .34s backwards; }
+  .profile__layout.show .op__ripple i:nth-child(3) { animation: rippleOut .95s cubic-bezier(.2,.7,.3,1) .46s backwards; }
+
+  /* 140% 覆盖长卷底部；落点沿用同一变量，涟漪与洇开始终同心 */
+  .profile__layout.show .op__paper i {
+    animation: dropSpreadSmall .9s cubic-bezier(.2,.7,.3,1) .40s backwards;
+  }
+  @keyframes dropSpreadSmall {
+    from { clip-path: circle(0% at 50% var(--op-drop-y)); }
+    to   { clip-path: circle(140% at 50% var(--op-drop-y)); }
+  }
+  .profile__layout.show .op__edge { animation: edgeIn .7s ease-out .72s backwards; }
+
+  /* 内容提前一档浮出：首屏不再空等，长卷下半部滚到时早已稳定可读 */
+  .profile__layout.show .op__side { animation: dropFade .55s ease-out .82s backwards; }
+  .profile__layout.show .op__block > .op__h       { animation-duration: .55s; }
+  .profile__layout.show .op__block > :not(.op__h) { animation-duration: .55s; }
+  .op__block,              .op__block:nth-child(1) { --d: 1.00s; }
+  .op__block:nth-child(2) { --d: 1.14s; }
+  .op__block:nth-child(3) { --d: 1.28s; }
+  .op__block:nth-child(4) { --d: 1.42s; }
 }

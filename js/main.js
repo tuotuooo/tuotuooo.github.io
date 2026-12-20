@@ -140,13 +140,35 @@
   // 5. 档案屏进场（时间线视图已移除，仅保留档案分栏单视图）
   // ------------------------------------------------------------
   var pfCard = document.getElementById('pfCard');
+  var profileHidePending = false;   // 已离开档案，等它完全滑出视口再隐藏
+  var profileHideTick = false;
 
   function profileShow() {
     if (!pfCard) return;
+    profileHidePending = false;       // 重新进入：取消待隐藏，避免刚进场就被摘掉
     pfCard.classList.remove('show');
-    void pfCard.offsetWidth;              // 重排以重播进场
+    void pfCard.offsetWidth;          // 重排以重播进场
     pfCard.classList.add('show');
   }
+
+  // 退页不播动画：只在档案彻底滑出视口后才摘 .show。
+  // 手机自然滚动时，视口中心一进入下一屏，档案可能还占着上半屏；
+  // 这时直接隐藏会读成「突然消失」，等滑出再摘则完全看不见切换。
+  function maybeHideProfile() {
+    if (!pfCard || !profileHidePending) return;
+    if (!pfCard.classList.contains('show')) { profileHidePending = false; return; }
+    var r = pfCard.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (r.bottom <= 1 || r.top >= vh - 1) {
+      pfCard.classList.remove('show');
+      profileHidePending = false;
+    }
+  }
+  window.addEventListener('scroll', function () {
+    if (!profileHidePending || profileHideTick) return;
+    profileHideTick = true;
+    requestAnimationFrame(function () { profileHideTick = false; maybeHideProfile(); });
+  }, { passive: true });
 
   // ------------------------------------------------------------
   // 6. 数字滚动（进入关于屏触发一次，尊重 reduced-motion）
@@ -273,9 +295,12 @@
     // (d) 关于屏数字滚动
     if (id === 'about') countUp();
 
-    // (e) 档案屏进场 / 离场复位
+    // (e) 档案屏进场 / 离场复位（离场不播动画，等滑出视口再隐藏）
     if (id === 'profile') profileShow();
-    else if (pfCard) pfCard.classList.remove('show');
+    else if (pfCard) {
+      profileHidePending = true;
+      maybeHideProfile();
+    }
   }
 
   // ------------------------------------------------------------

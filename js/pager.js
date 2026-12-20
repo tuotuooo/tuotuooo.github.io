@@ -67,20 +67,44 @@
       onActivate(ids[index], index, !!silent);
     }
 
+    // 当前屏判定：桌面整页模式各屏 block:'start' 对齐，用"距视口顶部最近"；
+    // 触屏自然滚动时各屏高度不一、长屏顶部会划出视口，改用"视口中心落在哪一屏"
+    // 才不会把正在看的长屏错判成相邻短屏。
+    function centeredIndex() {
+      var mid = (global.innerHeight || document.documentElement.clientHeight) / 2;
+      var best = current, bestDist = Infinity;
+      entries.forEach(function (en) {
+        var r = en.el.getBoundingClientRect();
+        // 视口中心落在该屏覆盖的区间内，距离记为 0；否则取到区间边界的距离
+        var d = r.top <= mid && r.bottom >= mid ? 0
+              : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (d < bestDist) { bestDist = d; best = en.index; }
+      });
+      return best;
+    }
+
+    function pickIndex() { return fullpage ? nearestIndex() : centeredIndex(); }
+
+    // 视口中心所在屏：供触屏滚动中实时派生状态，不依赖"滚动停止"。
+    function syncToCenter() {
+      if (animating) return;          // 平滑翻页进行中，交给 go 的到位流程
+      var idx = centeredIndex();
+      if (idx !== current) commit(idx, true);
+    }
+
     // 滚动真正停止：解锁 + 做一次精确校正（此刻视口已停稳，判定才可信）
     function onScrollStopped() {
       if (scrollStopTimer) { clearTimeout(scrollStopTimer); scrollStopTimer = null; }
       if (unlockTimer) { clearTimeout(unlockTimer); unlockTimer = null; }
       if (animating) {
         animating = false;
-        // 抵达目标后按"距视口顶部最近"校正（与 block:'start' 对齐）
-        syncTo(nearestIndex());
+        syncTo(pickIndex());
       } else {
         // 原生滚动（拖动滚动条 / 触屏 / 移动端）同样自愈
-        syncTo(nearestIndex());
+        syncTo(pickIndex());
       }
-      // 视口已停稳、current 已校正：此刻才播"到达落定"动画，用户看得到。
-      // 关键：不在 go()/commit() 里播——那时还没滚动，动画会在视口外浪费掉。
+      // 桌面整页模式到位后播落定；触屏正文常驻可见，落定动画由 CSS 关闭，
+      // 这里仍挂 .landed 以维持状态一致，不产生可见动画。
       onLand(ids[current], current);
     }
 
@@ -161,9 +185,18 @@
       }
     });
 
-    // 滚动停止检测：唯一自愈触发点。滚动进行中不断重置 debounce，
-    // 只有真正停下（含平滑滚动抵达、拖动滚动条、触屏惯性结束）才校正。
+    // 滚动监听：
+    // - 桌面整页模式：滚动中不断重置 debounce，真正停下才校正 + 落定。
+    // - 触屏自然滚动：滚动中就用 rAF 节流实时派生当前屏（跟随手指，不等停），
+    //   停止时再走 onScrollStopped 收尾。这样划到哪屏，导航高亮/状态就是哪屏。
+    var ticking = false;
     global.addEventListener('scroll', function () {
+      if (!fullpage) {
+        if (!ticking) {
+          ticking = true;
+          global.requestAnimationFrame(function () { ticking = false; syncToCenter(); });
+        }
+      }
       if (scrollStopTimer) clearTimeout(scrollStopTimer);
       scrollStopTimer = setTimeout(onScrollStopped, SCROLL_IDLE);
     }, { passive: true });
