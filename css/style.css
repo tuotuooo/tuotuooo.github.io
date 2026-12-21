@@ -1536,57 +1536,45 @@ html.no-snap { scroll-snap-type: none; }
 }
 
 /* ============================================================
-   小屏档案水滴出场（独立口径，不动桌面）
+   手机档案：全静态（用户选定甲方案）
    ------------------------------------------------------------
-   桌面档案恰好一屏，落点 38% + 90px 落差正好；手机档案是 ~1700px
-   长卷：38% 落点掉到首屏之外，240px 涟漪放大 2.1 倍又宽过屏幕，
-   内容还要等 2.4s 才浮出来。这里把落点钉在身份带下沿（首屏可见），
-   缩小水滴/涟漪，压缩洇开与内容时序，保留「水滴→涟漪→纸面洇开」原顺序。
+   手机上档案不使用任何动画：水滴 / 涟漪 / 纸面洇开 / 内容依次浮现 /
+   落定 / 背景点阵溶解 / 标题 glitch / 展开水渍蔓延，一律关闭。
+   纸面与内容直接完整显示。静态 SVG 滤镜（水渍毛边）保留——它们是
+   固定形变不是动画。桌面整页模式的原动画完全不动。
    ============================================================ */
 @media (max-width: 640px), (pointer: coarse) {
-  .op {
-    /* 第一行是旧引擎回退；第二行让落点随小屏视口高度缩放但不越界 */
-    --op-drop-y: 128px;
-    --op-drop-y: clamp(104px, 17svh, 150px);
+  /* 1) 档案屏内一切动画与过渡关闭（含 .landed 落定、展开水渍过渡） */
+  .section--profile,
+  .section--profile *,
+  .section--profile::before,
+  .section--profile::after,
+  .section--profile *::before,
+  .section--profile *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  .op__drop, .op__ripple { top: var(--op-drop-y); }
-
-  .op__drop {
-    width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
-  }
-  .profile__layout.show .op__drop {
-    animation: dropFallSmall .56s cubic-bezier(.3,.1,.5,1) backwards;
-  }
-  @keyframes dropFallSmall {
-    0%   { opacity: 0; transform: translateY(-54px) scale(.5); }
-    22%  { opacity: 1; }
-    62%  { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(0) scale(2.4); }
+  /* 落定动画原规则带 !important 且特异性 0,3,0，这里用 0,4,0 压住 */
+  .section.section--profile.landed .profile__layout {
+    animation: none !important;
   }
 
-  .op__ripple i {
-    width: 132px; height: 132px; margin: -66px 0 0 -66px;
+  /* 2) 动画关掉后强制归位：基础态 opacity:0 / clip-path 的元素直接完整显示 */
+  .profile__layout .strength,
+  .profile__layout .acc,
+  .op__side,
+  .op__block > .op__h,
+  .op__block > :not(.op__h),
+  .op__paper i,
+  .op__edge,
+  .section--profile::before,
+  .section--profile::after,
+  .profile__dots {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
   }
-  .profile__layout.show .op__ripple i:nth-child(1) { animation: rippleOut .95s cubic-bezier(.2,.7,.3,1) .22s backwards; }
-  .profile__layout.show .op__ripple i:nth-child(2) { animation: rippleOut .95s cubic-bezier(.2,.7,.3,1) .34s backwards; }
-  .profile__layout.show .op__ripple i:nth-child(3) { animation: rippleOut .95s cubic-bezier(.2,.7,.3,1) .46s backwards; }
 
-  /* 140% 覆盖长卷底部；落点沿用同一变量，涟漪与洇开始终同心 */
-  .profile__layout.show .op__paper i {
-    animation: dropSpreadSmall .9s cubic-bezier(.2,.7,.3,1) .40s backwards;
-  }
-  @keyframes dropSpreadSmall {
-    from { clip-path: circle(0% at 50% var(--op-drop-y)); }
-    to   { clip-path: circle(140% at 50% var(--op-drop-y)); }
-  }
-  .profile__layout.show .op__edge { animation: edgeIn .7s ease-out .72s backwards; }
-
-  /* 内容提前一档浮出：首屏不再空等，长卷下半部滚到时早已稳定可读 */
-  .profile__layout.show .op__side { animation: dropFade .55s ease-out .82s backwards; }
-  .profile__layout.show .op__block > .op__h       { animation-duration: .55s; }
-  .profile__layout.show .op__block > :not(.op__h) { animation-duration: .55s; }
-  .op__block,              .op__block:nth-child(1) { --d: 1.00s; }
-  .op__block:nth-child(2) { --d: 1.14s; }
-  .op__block:nth-child(3) { --d: 1.28s; }
-  .op__block:nth-child(4) { --d: 1.42s; }
+  /* 3) 一次性装饰不显示：水滴与涟漪（静态下无意义） */
+  .op__drop, .op__ripple { display: none !important; }
 }
