@@ -406,6 +406,17 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .card__back--glass > .card__back-text { color: #eef0ff; text-shadow: 0 1px 8px rgba(8,6,24,.9); }
 .card__back--glass > .card__back-tag { color: #f4eaff; border-color: rgba(219,180,255,.5); background: rgba(20,10,40,.55); text-shadow: 0 1px 6px rgba(8,6,24,.8); }
 .card__back--glass .card__back-ascii { color: #d8caf5; text-shadow: 0 1px 6px rgba(8,6,24,.8); }
+/* K-04 背面：与 K-01/02/03 同骨架，底色改深橙灰承接橙红主题；
+   透视隧道环 canvas 由 k04-fx.js 绘制，两段先后：收束→线分环带逐层纯灰，
+   线色始终橙红，中心持续明暗 + 灰红不规则延迟卡顿。 */
+.card__back--delta {
+  background: linear-gradient(135deg, rgba(38,22,18,.78), rgba(14,12,14,.84));
+  box-shadow: inset 0 -20px 26px -16px rgba(0,0,0,.34);
+}
+.card__back--delta > .card__code--back { color: rgba(255,232,220,.96); }
+.card__back--delta > .card__back-title { color: #fff2ea; }
+.card__back--delta > .card__back-text { color: #e4d5ce; }
+.card__back--delta > .card__back-tag { color: #ffd0b8; border-color: rgba(255,118,86,.45); background: rgba(26,12,10,.5); }
 /* K-03 挖空式裂纹：用 :has() 精确锁定该卡（seed 在内部 art 上，父卡无钩子）。
    背面自身底色/毛玻璃移交给可挖洞的 .glass-veil 层，本层透明，裂纹洞才能透出下方正面；
    文字层 z-index:1 在遮罩之上，不受挖洞影响。其余五张卡不受影响。 */
@@ -511,9 +522,9 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .card--core.core-active .card__art::before,
 .card--core.core-active .card__art::after { opacity: 0 !important; }
 /* ============================================================
-   K-03~06 独立专属粒子特效（card-fx）
+   K-05/06 独立专属粒子特效（card-fx）
    默认即粒子态、悬停汇聚专属图案；每张卡独立主题色，互不重复。
-   K-01 不带 card--core，保持原本的悬停揭示效果。
+   K-01~04 不带 card--core，保持原本的悬停揭示效果（背面 canvas 各异）。
    ============================================================ */
 /* 公共 DOM 黄线在新特效卡下一开始就隐藏，不参与 */
 body.cardfx-on .card--core .card__art .card__scan { display: none; }
@@ -526,9 +537,6 @@ body.cardfx-on .card--core .card__art::after { opacity: .22; }
 body.cardfx-on .card--core .card__art[data-seed="3"] {
   background: radial-gradient(120% 120% at 50% 50%, rgba(92,230,168,.13), transparent 62%), #071410;
 }
-body.cardfx-on .card--core .card__art[data-seed="4"] {
-  background: radial-gradient(120% 120% at 50% 50%, rgba(255,118,86,.13), transparent 62%), #160b09;
-}
 body.cardfx-on .card--core .card__art[data-seed="5"] {
   background: radial-gradient(120% 120% at 50% 50%, rgba(122,168,255,.13), transparent 62%), #0a0d1a;
 }
@@ -536,7 +544,6 @@ body.cardfx-on .card--core .card__art[data-seed="6"] {
   background: radial-gradient(120% 120% at 50% 50%, rgba(240,178,74,.13), transparent 62%), #16110a;
 }
 body.cardfx-on .card--core[data-seed="3"]:hover { border-color: rgba(92,230,168,.85); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(92,230,168,.18); }
-body.cardfx-on .card--core[data-seed="4"]:hover { border-color: rgba(255,118,86,.85); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,118,86,.18); }
 body.cardfx-on .card--core[data-seed="5"]:hover { border-color: rgba(122,168,255,.85); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(122,168,255,.18); }
 body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,.85); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(240,178,74,.18); }
 .card__code {

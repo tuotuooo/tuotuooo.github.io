@@ -345,15 +345,17 @@
     document.querySelectorAll('#operators .card').forEach(function (card) {
       var art = card.querySelector('.card__art');
       var seed = art ? art.getAttribute('data-seed') : null;
-      // K-01/02/03（seed=1/2/3）骨架一致：正面常规 reveal，背面 canvas 背景
+      // K-01/02/03/04（seed=1/2/3/4）骨架一致：正面常规 reveal，背面 canvas 背景
       // ——K-01 EPSILON 粒子网格（K01BackFx）、K-02 持续流星雨（K02BackFx）、
-      //   K-03 玻璃碎裂自愈循环（K03BackFx）。K-04~06 各用 CardFx 的专属形态。
+      //   K-03 玻璃裂纹（K03BackFx）、K-04 透视隧道环逐层吸收变灰/中心加深（K04BackFx）。
+      //   K-05/06 各用 CardFx 的专属形态。
       var shatter = null;
       var backFx = null;
       if (seed === '1' && window.K01BackFx) backFx = window.K01BackFx(card);
       if (seed === '2' && window.K02BackFx) backFx = window.K02BackFx(card);
       if (seed === '3' && window.K03BackFx) backFx = window.K03BackFx(card);
-      if (window.CardFx && (seed === '4' || seed === '5' || seed === '6')) {
+      if (seed === '4' && window.K04BackFx) backFx = window.K04BackFx(card);
+      if (window.CardFx && (seed === '5' || seed === '6')) {
         shatter = window.CardFx(card);
         if (shatter) {
           document.body.classList.add('cardfx-on');
