@@ -324,10 +324,11 @@ body.loaded .hero__title-en .ch { animation: charIn .7s cubic-bezier(.2,.8,.2,1)
 .cards { --g12-gap: var(--gutter); } /* g12 + 3×span-4；gap 沿用 token */
 .card {
   background: var(--panel); border: 1px solid var(--line);
-  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+  transition: border-color .35s ease, box-shadow .35s ease;
   position: relative; perspective: 1400px;
 }
-.card:hover { transform: translateY(-8px); border-color: var(--accent); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px var(--accent-soft); }
+/* 悬停只做边框/阴影反馈，不做上浮位移 */
+.card:hover { border-color: var(--accent); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px var(--accent-soft); }
 /* 揭示态 3px 边框：顶层 ::after 内描边（z-index:5 盖住 canvas/文字，避免被 back 半透明层压暗），
    不叠加外扩，总厚度即 3px；零布局位移，复用 box-shadow .35s 过渡。 */
 .card::after {
@@ -633,12 +634,12 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 
 /* ---------- 赛博机械：进入 / 退出动画 ---------- */
 /* 默认隐藏（无 .in 时） */
-.section__head, .news__item, .card, .module, .timeline__panel, .about__stat { opacity: 0; }
+/* 干员卡不参与入场动画（去掉翻牌式 popY），加载即静态呈现 */
+.section__head, .news__item, .module, .timeline__panel, .about__stat { opacity: 0; }
 
 /* 进入动画 */
 .section.in .section__head  { animation: enterClip .8s cubic-bezier(.2,.8,.2,1) forwards; }
 .section.in .news__item    { animation: enterUp   .6s cubic-bezier(.2,.8,.2,1) forwards; }
-.section.in .card          { animation: popY      .6s cubic-bezier(.2,.8,.2,1) forwards; }
 .section.in .module        { animation: enterClip .75s cubic-bezier(.2,.8,.2,1) forwards; }
 .section.in .timeline__panel { animation: enterClip .8s cubic-bezier(.2,.8,.2,1) forwards; }
 .section.in .about__stat   { animation: popY      .5s cubic-bezier(.2,.8,.2,1) forwards; }
@@ -648,11 +649,6 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .section.in .news__item:nth-child(3){animation-delay:.16s}
 .section.in .news__item:nth-child(4){animation-delay:.24s}
 .section.in .news__item:nth-child(5){animation-delay:.32s}
-.section.in .card:nth-child(2){animation-delay:.06s}
-.section.in .card:nth-child(3){animation-delay:.12s}
-.section.in .card:nth-child(4){animation-delay:.18s}
-.section.in .card:nth-child(5){animation-delay:.24s}
-.section.in .card:nth-child(6){animation-delay:.30s}
 .section.in .module:nth-child(2){animation-delay:.08s}
 .section.in .module:nth-child(3){animation-delay:.16s}
 .section.in .module:nth-child(4){animation-delay:.24s}
@@ -663,7 +659,6 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
    翻页不再有离场动画——旧屏直接滑走，只在到位后播这一段收尾。 */
 .section.landed .section__head,
 .section.landed .news__item,
-.section.landed .card,
 .section.landed .module,
 .section.landed .timeline__panel,
 .section.landed .about__stat {
@@ -673,8 +668,6 @@ body.cardfx-on .card--core[data-seed="6"]:hover { border-color: rgba(240,178,74,
 .section.landed .section__head { animation-delay: 0s; }
 .section.landed .news__item:nth-child(2){animation-delay:.05s} .section.landed .news__item:nth-child(3){animation-delay:.10s}
 .section.landed .news__item:nth-child(4){animation-delay:.15s} .section.landed .news__item:nth-child(5){animation-delay:.20s}
-.section.landed .card:nth-child(2){animation-delay:.05s} .section.landed .card:nth-child(3){animation-delay:.10s}
-.section.landed .card:nth-child(4){animation-delay:.15s} .section.landed .card:nth-child(5){animation-delay:.20s} .section.landed .card:nth-child(6){animation-delay:.25s}
 .section.landed .module:nth-child(2){animation-delay:.05s} .section.landed .module:nth-child(3){animation-delay:.10s}
 .section.landed .module:nth-child(4){animation-delay:.15s}
 .section.landed .about__stat:nth-child(2){animation-delay:.05s} .section.landed .about__stat:nth-child(3){animation-delay:.10s}
