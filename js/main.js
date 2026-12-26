@@ -345,21 +345,22 @@
     document.querySelectorAll('#operators .card').forEach(function (card) {
       var art = card.querySelector('.card__art');
       var seed = art ? art.getAttribute('data-seed') : null;
-      // K-01/02/03/04（seed=1/2/3/4）骨架一致：正面常规 reveal，背面 canvas 背景
-      // ——K-01 EPSILON 粒子网格（K01BackFx）、K-02 持续流星雨（K02BackFx）、
-      //   K-03 玻璃裂纹（K03BackFx）、K-04 透视隧道环逐层吸收变灰/中心加深（K04BackFx）。
-      //   K-05/06 各用 CardFx 的专属形态。
+      // K-01~06（seed=1..6）骨架一致：正面常规 reveal，背面 canvas 背景
+      // ——K-01 粒子网格（K01BackFx）、K-02 持续流星雨（K02BackFx）、
+      //   K-03 玻璃裂纹（K03BackFx）、K-04 透视隧道环逐层变灰/中心卡顿（K04BackFx）、
+      //   K-05 乱颜料糊面持续蠕动（K05BackFx）、K-06 一前一后人物虚影（K06BackFx）。
       var shatter = null;
       var backFx = null;
       if (seed === '1' && window.K01BackFx) backFx = window.K01BackFx(card);
       if (seed === '2' && window.K02BackFx) backFx = window.K02BackFx(card);
       if (seed === '3' && window.K03BackFx) backFx = window.K03BackFx(card);
       if (seed === '4' && window.K04BackFx) backFx = window.K04BackFx(card);
-      if (window.CardFx && (seed === '5' || seed === '6')) {
+      if (seed === '5' && window.K05BackFx) backFx = window.K05BackFx(card);
+      if (seed === '6' && window.K06BackFx) backFx = window.K06BackFx(card);
+      if (window.CardFx && (seed === '7' || seed === '8')) {
         shatter = window.CardFx(card);
         if (shatter) {
           document.body.classList.add('cardfx-on');
-          // 同步到 card 节点，供 CSS 的 [data-seed] hover 边框选择器使用
           card.setAttribute('data-seed', seed);
         }
       }
