@@ -698,7 +698,7 @@ body.cardfx-on .card--core[data-seed="3"]:hover { border-color: rgba(92,230,168,
 
 /* HUD 机械角标（JS 注入 .hud，仅底部两角） */
 /* 顶部两角固定在导航栏下方不可见，故只保留可见的左下 / 右下角标 */
-.hud { position: absolute; top:16px; left:16px; right:16px; height: calc(100vh - 32px); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.hud { position: absolute; top:16px; left:16px; right:16px; height: calc(100% - 32px); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
 .section.in .hud { opacity: 1; }
 .hud i { position: absolute; width: 16px; height: 16px; border: 2px solid var(--accent); }
 .hud i:nth-child(1){ bottom:0; left:0; border-right:0; border-top:0; }
@@ -1351,9 +1351,10 @@ html.no-snap { scroll-snap-type: none; }
      两侧 24pt 点阵竖带随之消失，洇岸只在纸面上下露出。
    ============================================================ */
 
-/* 顺序回退，不依赖 @supports：旧引擎吃 100vh，现代引擎吃 100svh */
+/* 区块最小高度顺序回退，不依赖 @supports：旧引擎吃 100vh，现代引擎吃 100svh */
 .hero, .section { min-height: 100vh; min-height: 100svh; }
-.hud { height: calc(100vh - 32px); height: calc(100svh - 32px); }
+/* 角标贴 section 真实底角：内容超过一屏时不再停在视口中部压住卡片 */
+.hud { height: calc(100% - 32px); }
 
 /* 安全区统一口径：max(0, env) 让 iOS 26 的 0 值不产生空值/负值 */
 :root {
@@ -1533,19 +1534,8 @@ html.no-snap { scroll-snap-type: none; }
   }
 }
 
-/* ============================================================
-   HUD 机械角标穿模修正（窄视口 / 触屏）
-   ------------------------------------------------------------
-   桌面 section 恰好一屏高，角标高度 100svh-32px 正好贴屏幕底角。
-   手机 section 是自然高度长卷（干员 1850px / 档案 1671px），
-   固定的一屏高会让角标飘在内容中部甚至穿出 section 之外
-   （实测 operators 角标底距 section 底 1022px、timeline 超出 165px）。
-   改为相对 section 实际高度，角标贴"这一页"的真实底角，不再穿模。
-   桌面整页模式不加载此规则，角标位置不变。
-   ============================================================ */
-@media (max-width: 640px), (pointer: coarse) {
-  .hud { height: calc(100% - 32px); }
-}
+/* HUD 角标高度已统一改为相对 section 实际高度（见 .hud 规则），
+   桌面矮视口与手机长卷都不会停在内容中部压住卡片。 */
 
 /* ============================================================
    手机档案：全静态（用户选定甲方案）
